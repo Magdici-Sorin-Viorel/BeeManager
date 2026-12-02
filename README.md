@@ -40,6 +40,7 @@ BeeManagerPro/
     ├── advisor.js        ← 🧭 sfaturi (BM.sfaturi): „De făcut”, provizii de iarnă, risc de roire, varroa, zile bune de lucru
     ├── kb.js             ← 📚 baza de cunoștințe din cărți (date generate: KB_CARTI, KB_REGULI — fiecare sfat cu carte + pagină)
     ├── carti.js          ← 📚 pagina Sugestii (BM.carti, BM.sugestii): analizează data, vremea, inspecțiile, hrănirile, tratamentele → situații → sfaturi din cărți
+    ├── plantrat.js       ← 📅 planul anual de tratament recomandat (BM.planTratament): culesuri, extracții, inspecții, pastorale + sfaturile din cărți
     ├── curs_q.js         ← 🎓 întrebările cursului (generat din carti/curs/q*.txt)
     ├── curs.js           ← 🎓 pagina Curs (BM.curs): cartonașe cu întrebări grilă + repetare la intervale
     ├── floraui.js        ← vetre (acasă / pastorală), „Toate plantele”, prognoza la vatră

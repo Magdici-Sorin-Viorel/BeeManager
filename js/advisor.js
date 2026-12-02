@@ -291,6 +291,7 @@ function sfHiveRows(h){
   if(A.roire&&A.roire.nivel)rows.push(hvStRow(A.roire.nivel===2?"bad":"warn","🐝",A.roire.sfat,"Risc de roire"+(A.roire.nivel===2?" mare":"")+": "+A.roire.motive.join(" · "),"inspM('"+h.id+"')"));
   if(A.spatiu)rows.push(hvStRow("warn","📦","Pune magazie",cap(A.spatiu.text),"inspM('"+h.id+"')"));
   if(A.varroa&&A.varroa.nivel!=="ok")rows.push(hvStRow(A.varroa.nivel==="trateaza"?"bad":"warn","🕷️",A.varroa.fa,"Varroa "+String(A.varroa.valoare).replace(".",",")+" "+A.varroa.unitate+" — "+A.varroa.text+' · numărat '+hvAgo(A.varroa.data),"go('treatments')"));
+  if(typeof ptHiveRows==="function")rows=rows.concat(ptHiveRows(h));   // 📅 a step of the yearly treatment plan is near
   if(A.tendinta)rows.push(hvStRow("warn","📉",A.tendinta.fa,"Colonie în scădere — "+A.tendinta.text,"hvInspToggle('"+h.id+"')"));
   if(A.provizii&&A.provizii.sezon&&!hvWinterState(h)){var P=A.provizii,k=function(x){return String(x).replace(".",",");};
     rows.push(P.lipsa>=2

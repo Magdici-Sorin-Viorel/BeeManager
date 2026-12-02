@@ -178,6 +178,11 @@ var CARTI=(function(){
         de:"Din Tratamente / inspecție: "+g.tr.map(function(x){return trShort(x.tr)||x.tr.product;}).filter(function(v,i,a){return a.indexOf(v)===i;}).slice(0,2).join(", ")+", "+(stt==="planificat"?"pe "+devFmt(first):"din "+devFmt(first)+(lastE?" până pe "+devFmt(lastE):""))+" · "+(hl.length===hs.length?"toți stupii":names(hl))+".",
         stupi:hl,rez:{z:z,magazii:nm(mags),stare:stt,de:first,pana:lastE||null},sel:function(){return false;}});
     });
+    // 📅 a treatment from the recommended yearly plan is near (plantrat.js) — the beekeeper decides
+    if(BM.planTratament){
+      var ptK={},ptS=null,ptL=hs.filter(function(x){var a=BM.planTratament.apropiate(x.h);if(!a.length)return false;ptS=ptS||a[0];a.forEach(function(st){ptK[st.k]=1;(st.opt||[]).forEach(function(o){ptK[o.k]=1;});});return true;});
+      if(ptL.length)add({id:"plantrat",ico:"📅",urg:2,t:"Tratament recomandat: "+ptS.t.toLowerCase(),de:(ptS.stare==="acum"?"Fereastra din planul anual e deschisă":"În "+ptS.inZile+" zile începe fereastra din planul anual")+" ("+devFmt(ptS.de)+" – "+devFmt(ptS.pana)+") pentru "+names(ptL)+". Planul întreg e la Tratamente → Plan anual; tu hotărăști dacă îl planifici.",stupi:ptL,fix:ptK,sel:function(r){return !!ptK[r.k];}});
+    }
     // varroa: counts over the threshold, treatments in progress / planned soon
     var vr=hs.filter(function(x){var v=SFATURI.varroa(x.h);return v&&v.nivel!=="ok";});
     var trs=BM.tratamente.randuri().filter(function(tr){return tr.date&&trIsVarroa(tr);});
@@ -234,6 +239,10 @@ var CARTI=(function(){
         if(v.fit&&s.stupi.length&&!v.fit.some(function(x){return ids[x.h.id];}))return false;   // fits other hives, not the ones in this situation
         if(s.per&&v.r.tip==="info"&&kbBooks(v.r)<2)return false;
         return true;});
+      // rules a situation names itself (the yearly treatment plan) are shown even outside their usual month / hive conditions
+      if(s.fix)Object.keys(s.fix).forEach(function(k){
+        if(taken[k]||cand.some(function(v){return v.k===k;}))return;var r=BM.carti.regula(k);
+        if(r)cand.push({k:k,r:r,fit:null,hk:[],afara:false,zile:[],ascuns:false});});
       cand.forEach(function(v){
         var r=v.r,n=kbBooks(r);
         v.scor=(s.key&&r.w&&r.w[s.key]!=null?40:0)                       // tied to exactly what was found

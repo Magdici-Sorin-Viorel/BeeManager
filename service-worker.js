@@ -11,7 +11,7 @@
 // When you add a new file to the project, add it to the list below too.
 // When you change the list, bump the number in CACHE.
 
-var CACHE = "beemanager-v80";
+var CACHE = "beemanager-v81";
 
 var FILES = [
   "./",
@@ -35,7 +35,7 @@ var FILES = [
   "js/floraui.js",
   "js/calendar.js",
   "js/report.js",
-  "js/advisor.js","js/kb.js","js/carti.js","js/curs_q.js","js/curs.js",
+  "js/advisor.js","js/kb.js","js/carti.js","js/plantrat.js","js/curs_q.js","js/curs.js",
   "js/settings.js",
   "js/devcalc.js",
   "js/genea.js",
