@@ -10,6 +10,8 @@ var PGS_DEFAULT=[
   {id:"cules",lk:"nav_cules",i:"fa-jar"},   // 🍯 extractions: frames per hive → kg → share per hive (cules.js)
   {id:"hranire",lk:"nav_hranire",i:"fa-bowl-rice"},
   {id:"treatments",lk:"nav_treatments",i:"fa-syringe"},
+  {id:"sugestii",lk:"nav_sugestii",i:"fa-book-open"},   // 📚 what the books say about today's situation (carti.js); Setări → Sugestii takes it out of the menu
+  {id:"curs",lk:"nav_curs",i:"fa-graduation-cap"},   // 🎓 question cards with spaced repetition (curs.js); Setări → Curs takes it out of the menu
   {id:"pastorare",lk:"nav_pastorare",i:"fa-truck"},
   {id:"calendar",lk:"nav_calendar",i:"fa-calendar-days"},
   {id:"genealogie",lk:"nav_genealogie",i:"fa-sitemap"},
@@ -21,7 +23,9 @@ var PGS_DEFAULT=[
 //  - on phone: first 4 items in the bottom bar, the rest under „Mai mult”
 var PGS=[],HOME="hives",MOB_PRIMARY=[];
 function applyMenuOrder(){
-  var avail=PGS_DEFAULT.slice();
+  var kbOff=!!(D&&D.settings&&D.settings.kb&&D.settings.kb.on===false);
+  var csOff=!!(D&&D.settings&&D.settings.curs&&D.settings.curs.on===false);
+  var avail=PGS_DEFAULT.filter(function(p){return !(p.id==="sugestii"&&kbOff)&&!(p.id==="curs"&&csOff);});
   var order=(D&&D.settings&&D.settings.menuOrder)||[];
   // ids of menus that no longer exist are dropped from the saved order
   if(order.length){var all={};PGS_DEFAULT.forEach(function(p){all[p.id]=1;});var kept=order.filter(function(id){return all[id];});if(kept.length!==order.length){D.settings.menuOrder=kept;order=kept;}}
@@ -123,7 +127,7 @@ function go(p){
   if(_moreOpen){closeMoreDrw(function(){go(p);});return;}
   if(p==="treatments"&&curP!=="treatments")_trTab="treat";
   if(p==="settings"&&curP!=="settings"&&typeof _seSec!=="undefined")_seSec=null;   // Settings opens on its menu
-  if(!PGS_DEFAULT.some(function(x){return x.id===p;}))p=HOME;   // unknown page (old link / old saved state)
+  if(!PGS.some(function(x){return x.id===p;}))p=HOME;   // unknown page (old link / old saved state)
   curP=p;
   closeMoreDrw();
   buildNav();
@@ -146,7 +150,7 @@ function pageFromHash(){
 }
 window.addEventListener("hashchange",function(){var p=pageFromHash();if(p!==curP)go(p);});
 
-var RENDERERS=function(){return{hives:renderHives,cules:renderCules,hranire:renderHranire,treatments:renderTreatments,calendar:renderCalendar,settings:renderSettings,pastorare:renderPastorage,genealogie:renderGenealogy};};
+var RENDERERS=function(){return{hives:renderHives,cules:renderCules,hranire:renderHranire,treatments:renderTreatments,calendar:renderCalendar,settings:renderSettings,pastorare:renderPastorage,genealogie:renderGenealogy,sugestii:renderSugestii,curs:renderCurs};};
 function render(){var r=RENDERERS();(r[curP]||r[HOME])();}
 function setP(h){document.getElementById("pg").innerHTML=h;}
 function closeSB(){document.getElementById("sb").classList.remove("open");document.getElementById("ov").classList.remove("show");}

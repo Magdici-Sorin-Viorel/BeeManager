@@ -98,7 +98,7 @@ function inspCardHTML(i,showHiveName){
     +'<div style="display:flex;gap:4px;flex-wrap:wrap;margin:5px 0;">'
     +'<span class="bg '+(i.qSeen?"gg":"gy")+'">'+(i.qSeen?"👑 "+t("insp_q_seen"):"👑 ?")+'</span>'
     +'<span class="bg '+(i.eggs?"gg":"gy")+'">'+(i.eggs?"🥚 "+t("insp_eggs"):"❌")+'</span>'
-    +'<span class="bg gb">🐝 '+(i.popPct||"?")+'%</span></div>'
+    +'<span class="bg gb">🐝 '+(i.popPct||"?")+'%</span>'+(i.boala?'<span class="bg gr">🩺 semne de boală</span>':'')+(i.furt?'<span class="bg gr">⚔️ furtișag</span>':'')+'</div>'
     +'<div style="font-size:.78rem;">'+t("insp_brood")+': <b>'+(i.fB||0)+'</b> · '+t("insp_honey")+': <b>'+inspFood(i)+'</b></div>')
     +(i.weight&&i.weight.kg?'<div style="font-size:.78rem;margin-top:3px;">⚖️ '+weighTxt(i)+'</div>':'')
     +(i.botci?'<div class="al alw" style="padding:4px 8px;margin:4px 0;font-size:.75rem;">🐛 '+i.botciN+' · '+(i.botciS||"")+(i.botciF?" — "+i.botciF:"")+'</div>':"")
@@ -219,6 +219,12 @@ function inspM(hiveId,editId,pick){
     +'<div id="devBrood" class="dev-box" style="display:'+(xv(ex,"calcBrood",false)?"block":"none")+'"></div>'
     +L(t("insp_q_qual"))+'<select id="iQQ">'+qq.map(function(a){return'<option value="'+a[0]+'"'+(xv(exP,"qQual","buna")=== a[0]?" selected":"")+'>'+a[1]+'</option>';}).join("")+'</select>'
     +devQueenInspHTML(effHid,ex)
+    // ⚠️ problems seen: they call the matching advice on the Sugestii page (carti.js)
+    +'<div class="dv"><div class="stt">⚠️ '+L2("Probleme văzute","Problems seen")+'</div></div>'
+    +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:7px;">'
+    +'<div class="ck"><input type="checkbox" id="iBoala"'+(xv(ex,"boala",false)?" checked":"")+'>  <label for="iBoala">🩺 '+L2("Semne de boală","Signs of disease")+'</label></div>'
+    +'<div class="ck"><input type="checkbox" id="iFurt"'+(xv(ex,"furt",false)?" checked":"")+'>  <label for="iFurt">⚔️ '+L2("Furtișag","Robbing")+'</label></div>'
+    +'</div>'
     +'<div class="dv"><div class="stt">'+t("insp_botci_t")+'</div></div>'
     +'<div class="ck"><input type="checkbox" id="iBtc"'+(xv(ex,"botci",false)?" checked":"")+' onchange="document.getElementById(\'bSec\').style.display=this.checked?\'block\':\'none\'"> <label for="iBtc">'+t("insp_botci_chk")+'</label></div>'
     +'<div id="bSec" style="display:'+(xv(ex,"botci",false)?"block":"none")+';background:rgba(230,180,34,.07);border-radius:var(--rs);padding:10px;margin-top:6px;">'
@@ -551,6 +557,7 @@ window.saveInsp=function(editId,hiveId){
     temp:parseTempInput(($q("iTemp")||{}).value),smoke:($q("iSmk")||{}).value||"",
     structC:($q("iStC")||{}).value||"ok",structN:(($q("iStC")||{}).value||"ok")==="ok"?"":(($q("iStN")||{}).value||""),
     behav:parseInt(($q("iBhv")||{}).value)||3,
+    boala:($q("iBoala")||{}).checked||false,furt:($q("iFurt")||{}).checked||false,
     qSeen:($q("iQS")||{}).checked||false,eggs:($q("iEg")||{}).checked||false,larvae:($q("iLv")||{}).checked||false,
     capped:($q("iCap")||{}).checked||false,calcBrood:($q("iBrCalc")||{}).checked||false,
     qEmerged:!!($q("iQEm")||{}).checked||!!($q("iQMt")||{}).checked,qMated:!!($q("iQMt")||{}).checked,

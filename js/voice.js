@@ -511,6 +511,9 @@ function vcParse(raw,hid){
   else if(new RegExp("\\b"+QW+"(?:slaba|proasta|batrana|rara|de schimbat|nu (?:mai )?e buna)\\b").test(s)||/\b(schimb matca|trebuie schimbata matca|matca de schimbat)\b/.test(s))set("iQQ","slaba","⚠️ Matcă slabă");
   else if(new RegExp("\\b"+QW+"(?:medie|asa si asa|mediocra)\\b").test(s))set("iQQ","medie","⭐ Matcă medie");
   else if(new RegExp("\\b"+QW+"(?:buna|ok|frumoasa)\\b").test(s))set("iQQ","buna","⭐ Matcă bună");
+  // ⚠️ problems seen (disease signs / robbing)
+  if(/\b(semne de boala|puiet bolnav|puiet varos|loca|diaree|nosema|albine bolnave)\b/.test(s)&&!/\b(fara|nu am vazut|nici un|niciun) (semne de boala|boala|boli)\b/.test(s))chk("iBoala",true,"🩺 Semne de boală");
+  if(/\b(furtisag|albine hoate|se fura|hoate)\b/.test(s)&&!/\bfara furtisag\b/.test(s))chk("iFurt",true,"⚔️ Furtișag");
   // 👑 queen cells
   var BT=/\b(botc\w*|potc\w*|botce|botcute)\b/;
   var bC=C.filter(function(c){return BT.test(c);});

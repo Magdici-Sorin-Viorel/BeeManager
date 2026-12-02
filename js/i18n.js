@@ -122,7 +122,7 @@ ro:{
     {v:"sugar",l:"🍬 Rulare zahăr pudră (300 albine)"},
     {v:"sticky",l:"🟡 Placă adezivă — scuturare"}
   ],
-  nav_hranire:"Hrănire",nav_cules:"Cules",
+  nav_hranire:"Hrănire",nav_sugestii:"Sugestii",nav_curs:"Curs",nav_cules:"Cules",
   hr_title:"Jurnal Hrănire",hr_new:"+ Hrănire nouă",hr_new_t:"🍬 Adaugă hrănire",hr_edit_t:"✏️ Editează hrănire",
   hr_all_hives:"🏠 Toți stupii",hr_date:"📅 Data",
   hr_type:"🍬 Tip hrană",hr_qty:"⚖️ Cantitate",hr_unit:"📏 Unitate",
@@ -269,7 +269,7 @@ en:{
     {v:"sugar",l:"🍬 Sugar roll (300 bees)"},
     {v:"sticky",l:"🟡 Sticky board — shake"}
   ],
-  nav_hranire:"Feeding",nav_cules:"Harvest",
+  nav_hranire:"Feeding",nav_sugestii:"Advice",nav_curs:"Course",nav_cules:"Harvest",
   hr_title:"Feeding Journal",hr_new:"+ New Feeding",hr_new_t:"🍬 Add Feeding",hr_edit_t:"✏️ Edit Feeding",
   hr_all_hives:"🏠 All hives",hr_date:"📅 Date",
   hr_type:"🍬 Feed type",hr_qty:"⚖️ Quantity",hr_unit:"📏 Unit",
