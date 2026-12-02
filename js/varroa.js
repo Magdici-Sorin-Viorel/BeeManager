@@ -36,7 +36,40 @@ function trFinFor(tr,hiveId){
   if(h&&(!f||h<f))f=h;return f;
 }
 function trEnd(tr,hiveId){var e=tr.endDate||tr.date,f=trFinFor(tr,hiveId);if(f&&f<e)e=f;return e;}
-function trIsActive(tr,hiveId,date){var f=trFinFor(tr,hiveId);return !!tr.date&&tr.date<=date&&trEnd(tr,hiveId)>=date&&!(f&&f<=date);}
+// 🗓️ PLANNED vs STARTED. A treatment with tr.planned (or with a start date in the future) is only a plan: it is NOT
+// „under treatment”, whatever the calendar says. It starts when the beekeeper says so — ticked in the inspection
+// („▶ L-am început azi”) or with „▶ Am început” on the Tratamente page (trStart). A plan whose day has passed
+// stays a plan and is shown as late (trLateDays), it never turns into an ongoing treatment by itself.
+function trIsPlanned(tr,date){return !!tr&&(!!tr.planned||(!!tr.date&&tr.date>(date||vrToday())));}
+function trLateDays(tr,date){return tr&&tr.planned&&tr.date?Math.max(0,vrDayDiff(tr.date,date||vrToday())):0;}
+// start a planned treatment on a day: the length is kept (the end date moves with the start); returns what it was
+// (for undo when the inspection that started it is edited / deleted)
+function trStart(tr,date){
+  var was={id:tr.id,date:tr.date,endDate:tr.endDate||"",on:date};
+  var len=tr.endDate&&tr.date&&tr.endDate>=tr.date?vrDayDiff(tr.date,tr.endDate):null;
+  tr.plannedFor=tr.date;tr.date=date;tr.endDate=len!=null?devAdd(date,len):"";delete tr.planned;
+  BM.tratamente.modifica(tr);return was;
+}
+function trUnstart(was){
+  var tr=BM.tratamente.rand(was.id);if(!tr||tr.date!==was.on)return;       // changed since: left as it is
+  tr.date=was.date;tr.endDate=was.endDate;tr.planned=true;delete tr.plannedFor;BM.tratamente.modifica(tr);
+}
+function trIsActive(tr,hiveId,date){if(tr.planned)return false;var f=trFinFor(tr,hiveId);return !!tr.date&&tr.date<=date&&trEnd(tr,hiveId)>=date&&!(f&&f<=date);}
+// one-time: plans made in an inspection for a later day that the calendar has turned into „ongoing” by itself
+// (the old behaviour) become plans again when nothing shows they were started — recent ones only
+function trPlanMigrate(){
+  if(!D.settings||D.settings.trPlanMig)return;D.settings.trPlanMig=1;
+  var td=vrToday();
+  BM.tratamente.randuri().forEach(function(tr){
+    if(!tr.date||tr.planned!==undefined)return;
+    if(tr.date>td){tr.planned=true;return;}
+    if(!tr.fromInspection)return;
+    var src=BM.inspectii.get(tr.fromInspection);if(!src||!(src.date<tr.date))return;                 // started the day of that inspection
+    var started=tr.done||(tr.doneHives&&Object.keys(tr.doneHives).length)||BM.varroa.randuri().some(function(v){return v.treatmentId===tr.id&&v.date>=tr.date;})
+      ||BM.inspectii.randuri().some(function(i){return i.postTrId===tr.id;});
+    if(!started&&vrDayDiff(tr.endDate||tr.date,td)<=14)tr.planned=true;
+  });
+}
 function trShort(tr){return((tr&&tr.product)||"").replace(/^[^A-Za-zÀ-ž0-9]+/,"").trim();}
 function trAppliesTo(tr,hiveId){return !tr.hiveId||tr.hiveId===hiveId;}
 function trHives(tr){return tr.hiveId?BM.stupi.randuri().filter(function(h){return h.id===tr.hiveId;}):BM.stupi.randuri().slice();}
@@ -140,7 +173,7 @@ function vrTrOptions(hiveId,date,selId){
     .sort(function(a,b){return a.date<b.date?1:-1;});
   return'<option value="">'+L2("— fără (monitorizare)","— none (monitoring)")+'</option>'
     +list.map(function(tr){
-      var st=tr.date>date?L2("planificat","planned"):!trIsActive(tr,hiveId,date)?L2("încheiat","ended"):L2("în curs","active");
+      var st=trIsPlanned(tr,date)?L2("planificat","planned"):!trIsActive(tr,hiveId,date)?L2("încheiat","ended"):L2("în curs","active");
       return'<option value="'+tr.id+'"'+(tr.id===selId?" selected":"")+'>'+esc(trShort(tr))+' · '+tr.date+(tr.endDate&&tr.endDate!==tr.date?' → '+tr.endDate:'')+' ('+st+')</option>';
     }).join("");
 }

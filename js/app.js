@@ -14,6 +14,7 @@ function initWith(dbData){
   load(dbData);
   if(dbData){try{localStorage.setItem("bmp5",JSON.stringify(D));}catch(e){}}   // the mirror follows the database
   if(typeof demoMaybe==="function")demoMaybe();   // demo data — only in the Claude preview (see demo.js)
+  if(typeof trPlanMigrate==="function")trPlanMigrate();   // planned treatments are plans until started (one-time fix of old data)
   applyTheme();   // chosen theme (dark / light / TRK)
   applyMenuOrder();   // menu order saved in Settings
   curP=HOME;

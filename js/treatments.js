@@ -25,6 +25,8 @@ function treatM(id){
     +L(t("tr_hive"))+'<select id="tHv"><option value="">'+t("tr_all_h")+'</option>'+BM.stupi.randuri().map(function(h){return'<option value="'+h.id+'"'+(xv(ex,"hiveId","")=== h.id?" selected":"")+'>'+h.name+'</option>';}).join("")+'</select>'
     +'<div class="r2"><div>'+L(t("tr_date"))+'<input type="date" id="tDt" value="'+(xv(ex,"date",todayISO()))+'" onchange="if(window.sfTrWx)sfTrWx()"></div>'
     +'<div>'+L(t("tr_end"))+'<input type="date" id="tEnd" value="'+esc(xv(ex,"endDate",""))+'"><span class="hint">'+t("tr_end_h")+'</span></div></div>'
+    +'<div class="ck" style="margin:8px 0 0;padding:9px 11px;border:1px solid var(--bdr);border-radius:var(--rs);"><input type="checkbox" id="tPlan"'+(ex?(trIsPlanned(ex)?" checked":""):"")+'><label for="tPlan">🗓️ '+L2("Doar planificat — nu l-am început încă","Only planned — not started yet")+'</label></div>'
+    +'<p class="hv-ts" style="margin:4px 0 0;">Un tratament planificat nu trece singur „în curs” când vine ziua: îl pornești tu, din inspecție sau cu „▶ Am început”. Cu o dată din viitor e mereu planificat.</p>'
     +'<div id="tWx"></div>'
     +L(t("tr_dose"))+'<input id="tDs" value="'+(esc(xv(ex,"dosage","")))+'" placeholder="'+t("tr_dose_ph")+'">'
     +'<div class="al ali" style="font-size:.76rem;padding:6px 10px;margin:8px 0;">'
@@ -40,7 +42,10 @@ function treatM(id){
 window.saveTr=function(id){
   var o={id:id||uid(),target:($q("tTg")||{}).value||"varroa",product:($q("tPr")||{}).value,hiveId:($q("tHv")||{}).value||null,date:($q("tDt")||{}).value,endDate:($q("tEnd")||{}).value||"",dosage:($q("tDs")||{}).value,notes:($q("tNt")||{}).value};
   if(o.endDate&&o.date&&o.endDate<o.date){toast("⚠️ "+t("tr_end_err"));var e=$q("tEnd");if(e){e.classList.add("err");setTimeout(function(){e.classList.remove("err");},2500);}return;}
-  if(id){var ex=BM.tratamente.get(id);if(ex){BM.tratamente.modifica(ex,o);if($q("tReopen")&&$q("tReopen").checked){delete ex.done;delete ex.doneHives;}}}else{BM.tratamente.adauga(o);}
+  // planned: ticked, or a start day in the future — it waits to be started (never becomes „ongoing” by itself)
+  var plan=!!(($q("tPlan")||{}).checked)||(!!o.date&&o.date>todayISO());
+  if(plan)o.planned=true;
+  if(id){var ex=BM.tratamente.get(id);if(ex){BM.tratamente.modifica(ex,o);if(!plan)delete ex.planned;if($q("tReopen")&&$q("tReopen").checked){delete ex.done;delete ex.doneHives;}}}else{BM.tratamente.adauga(o);}
   save(false);closeM();render();toast(id?t("tr_upd"):t("tr_saved"),"💊");
 };
 

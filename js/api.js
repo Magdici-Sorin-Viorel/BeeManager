@@ -110,7 +110,7 @@ var BM=(function(){
     // treatments done in a year (planned ones in the future are not counted); a treatment „for all hives” counts
     // for a hive only while that hive existed (a nuc made in September did not get the January oxalic)
     peAn:function(an,id){var h=id?hiveById(id):null,from=h&&(h.nuc&&h.nuc.start||h.created||""),to=h&&h.closed&&h.closed.date||"",td=today();
-      return tb.treatments.randuri().filter(function(tr){return yearOf(tr.date)===String(an)&&tr.date<=td&&(!id||trAppliesTo(tr,id))&&(!from||tr.date>=from)&&(!to||tr.date<=to);});}
+      return tb.treatments.randuri().filter(function(tr){return yearOf(tr.date)===String(an)&&!trIsPlanned(tr,td)&&(!id||trAppliesTo(tr,id))&&(!from||tr.date>=from)&&(!to||tr.date<=to);});}
   };
 
   // ── 🕷️ varroa counts ──

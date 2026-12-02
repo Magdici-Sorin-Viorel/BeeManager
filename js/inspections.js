@@ -137,7 +137,8 @@ window.delInsp=function(id){showConfirm(t("insp_del_c"),function(){
       else if(tr.doneHives&&tr.doneHives[ex.hiveId]===f.date)delete tr.doneHives[ex.hiveId];});
     mvRevert(ex);   // frames given to / taken from other hives
     mvPlAdd(ex.hiveId,-mvPlNet(ex.mv));   // ⬢ plastic frames count
-    if(ex.trPlannedId)BM.tratamente.pastreaza(function(tr){return !(tr.id===ex.trPlannedId&&tr.fromInspection===ex.id&&tr.date>todayISO());});
+    (ex.trStarted||[]).forEach(function(was){trUnstart(was);});   // treatments started in this inspection become plans again
+    if(ex.trPlannedId)BM.tratamente.pastreaza(function(tr){return !(tr.id===ex.trPlannedId&&tr.fromInspection===ex.id&&trIsPlanned(tr));});
   }
   BM.inspectii.pastreaza(function(i){return i.id!==id;});
   BM.varroa.pastreaza(function(v){return v.inspectionId!==id;});   // and the count made during the inspection

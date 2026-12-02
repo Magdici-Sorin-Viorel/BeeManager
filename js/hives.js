@@ -131,8 +131,8 @@ function hvTreatInfo(hiveId){
   var end=function(tr){return trEnd(tr,hiveId);};
   return{
     active:trs.filter(function(tr){return trIsActive(tr,hiveId,today);}).sort(function(a,b){return end(a)<end(b)?-1:1;}),
-    planned:trs.filter(function(tr){return tr.date>today;}).sort(function(a,b){return a.date<b.date?-1:1;})[0]||null,
-    last:trs.filter(function(tr){return tr.date<=today&&!trIsActive(tr,hiveId,today);}).sort(function(a,b){return end(a)>end(b)?-1:1;})[0]||null,
+    planned:trs.filter(function(tr){return trIsPlanned(tr,today);}).sort(function(a,b){return a.date<b.date?-1:1;})[0]||null,
+    last:trs.filter(function(tr){return !trIsPlanned(tr,today)&&tr.date<=today&&!trIsActive(tr,hiveId,today);}).sort(function(a,b){return end(a)>end(b)?-1:1;})[0]||null,
     today:today
   };
 }
@@ -209,10 +209,14 @@ function hvStatusHTML(h){
     rows.push(hvStRow("info","💊",L2("Sub tratament","Under treatment"),sub,"go('treatments')",btn));
   });
   // Planned treatment: only in the last 7 days before, in red (also when another treatment is ongoing)
-  if(x.planned){
+  // a plan whose day has passed is NOT „under treatment”: it is shown as late until the beekeeper starts it
+  if(x.planned&&trLateDays(x.planned,x.today)){
+    var ld=trLateDays(x.planned,x.today);
+    rows.push(hvStRow("bad","⚠️","Începe tratamentul planificat",esc(trShort(x.planned)||"")+" — era pe "+devFmt(x.planned.date)+", întârziat cu "+ld+" "+(ld===1?"zi":"zile")+" · nu e început","trStartM('"+x.planned.id+"')"));
+  }else if(x.planned){
     var inD=hvDaysSince(x.today)-hvDaysSince(x.planned.date);
     if(inD<=7)rows.push(hvStRow("bad","🗓️",L2("Tratament planificat","Planned treatment")+' · '+x.planned.date,
-      inD<=1?L2("Mâine","Tomorrow"):L2("În","In")+" "+inD+" "+t("hv_days"),"go('treatments')"));
+      inD<=0?L2("Azi — începe-l din inspecție","Today"):inD<=1?L2("Mâine","Tomorrow"):L2("În","In")+" "+inD+" "+t("hv_days"),"go('treatments')"));
   }
   // New queen / mating / laying, new bees, queen-cell check — from calculations ticked at inspection
   rows=rows.concat(devHiveRows(h));

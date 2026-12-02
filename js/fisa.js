@@ -72,7 +72,7 @@ function fsData(hive,yr){
   BM.tratamente.randuri().forEach(function(tr){
     if(!tr.date||!trHives(tr).some(function(h){return h.id===hid;}))return;
     if(tr.date.slice(0,4)!==Y&&(tr.endDate||"").slice(0,4)!==Y)return;
-    ev.push({date:tr.date,txt:(tr.date>todayISO()?"Tratament planificat: ":"Tratament: ")+trShort(tr)+(tr.disease?" ("+fsStrip(tr.disease)+")":"")+(tr.endDate&&tr.endDate!==tr.date?" — până la "+fsD(tr.endDate):"")+(tr.dosage?" · doză: "+tr.dosage:"")});
+    ev.push({date:tr.date,txt:(trIsPlanned(tr)?"Tratament planificat: ":"Tratament: ")+trShort(tr)+(tr.disease?" ("+fsStrip(tr.disease)+")":"")+(tr.endDate&&tr.endDate!==tr.date?" — până la "+fsD(tr.endDate):"")+(tr.dosage?" · doză: "+tr.dosage:"")});
   });
   BM.pastorala.randuri().forEach(function(p){
     if(pHives(p).indexOf(hid)<0||(p.startDate||"").slice(0,4)!==Y)return;
@@ -197,7 +197,7 @@ function fisaCardHTML(){
 // ═══════════════════════════════════════════
 function regRows(yr){
   var td=todayISO(),Y=String(yr);
-  return BM.tratamente.randuri().filter(function(tr){return tr.date&&tr.date.slice(0,4)===Y&&tr.date<=td;})
+  return BM.tratamente.randuri().filter(function(tr){return tr.date&&tr.date.slice(0,4)===Y&&!trIsPlanned(tr,td);})
     .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})
     .map(function(tr){
       var p=trProdParts(tr.product||""),all=!tr.hiveId;
@@ -239,5 +239,5 @@ function regCardHTML(){
     +'<p style="font-size:.78rem;color:var(--mut);margin:4px 0 10px;line-height:1.45;">Un tabel pe an cu toate tratamentele făcute: produs, doză, perioadă, stupii tratați și scopul — completat din ce ai notat deja la Tratamente. Îl poți printa sau salva ca PDF și ține lângă carnetul de stupină.</p>'
     +L("📅 Anul")+'<select id="rgYr">'+yrs.map(function(y){return'<option value="'+y+'">'+y+' — '+regRows(y).length+' tratamente</option>';}).join("")+'</select>'
     +'<button class="btn" style="width:100%;margin-top:10px;" onclick="regPrint()">🖨️ Salvează PDF / Printează</button>'
-    +'<p style="font-size:.72rem;color:var(--mut);margin:8px 0 0;line-height:1.45;">Tratamentele planificate (din viitor) nu apar. Numele și codul stupinei se completează de mână pe foaia printată.</p></div>';
+    +'<p style="font-size:.72rem;color:var(--mut);margin:8px 0 0;line-height:1.45;">Tratamentele doar planificate (neîncepute) nu apar. Numele și codul stupinei se completează de mână pe foaia printată.</p></div>';
 }

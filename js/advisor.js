@@ -200,8 +200,13 @@ var SFATURI=(function(){
     // treatments: ending now / planned soon / count after
     BM.tratamente.randuri().forEach(function(tr){
       if(!tr.date)return;var e=tr.endDate||"";
+      if(trIsPlanned(tr,td)){
+        var late=trLateDays(tr,td),who=tr.hiveId?" · "+BM.stupi.nume(tr.hiveId):" · toți stupii";
+        if(late)add({key:"trlate:"+tr.id,tip:"tratament",urg:3,ico:"⚠️",t:trShort(tr)||"Tratament",s:"Începe tratamentul — era planificat pe "+devFmt(tr.date)+", întârziat cu "+late+" "+(late===1?"zi":"zile")+who,act:"trStartM('"+tr.id+"')"});
+        else if(dAgo(tr.date)>=-3)add({key:"trpl:"+tr.id,tip:"tratament",urg:dAgo(tr.date)>=-1?3:2,ico:"🗓️",t:trShort(tr)||"Tratament",s:(dAgo(tr.date)===0?"Începe tratamentul azi — e ziua planificată":"Pregătește tratamentul — planificat "+(dAgo(tr.date)===-1?"mâine":"în "+(-dAgo(tr.date))+" zile"))+who,act:dAgo(tr.date)===0?"trStartM('"+tr.id+"')":"go('treatments')"});
+        return;
+      }
       if(e&&!tr.done&&dAgo(e)>=0&&dAgo(e)<=3&&tr.date<=td)add({key:"trfin:"+tr.id,tip:"tratament",urg:2,ico:"💊",t:trShort(tr)||"Tratament",s:"Încheie tratamentul (scoate benzile) — "+(dAgo(e)===0?"se termină azi":"s-a terminat acum "+dAgo(e)+" zile")+(tr.hiveId?" · "+BM.stupi.nume(tr.hiveId):" · toți stupii"),act:"go('treatments')"});
-      if(tr.date>td&&dAgo(tr.date)>=-3)add({key:"trpl:"+tr.id,tip:"tratament",urg:dAgo(tr.date)>=-1?3:2,ico:"🗓️",t:trShort(tr)||"Tratament",s:"Pregătește tratamentul — planificat "+(dAgo(tr.date)===-1?"mâine":"în "+(-dAgo(tr.date))+" zile")+(tr.hiveId?" · "+BM.stupi.nume(tr.hiveId):" · toți stupii"),act:"go('treatments')"});
       if(trIsVarroa(tr)&&e&&dAgo(e)>=5&&dAgo(e)<=30){
         var ids=tr.hiveId?[tr.hiveId]:BM.stupi.lista().map(function(h){return h.id;});
         var noCount=ids.filter(function(id){return BM.stupi.get(id)&&!BM.varroa.numaratori(id).some(function(v){return v.date>e;});});
@@ -239,7 +244,6 @@ if(typeof BM==="object"&&BM)BM.sfaturi=SFATURI;
 // 📋 the „De făcut” card on top of the Hives page (replaces the old „neinspectați” alert when it is on)
 // "Action — reason" → the action in bold on its own line, the reason under it
 function sfActHTML(s){var i=s.indexOf(" — ");return i<0?'<b>'+esc(cap(s))+'</b>':'<b>'+esc(cap(s.slice(0,i)))+'</b><span>'+esc(cap(s.slice(i+3)))+'</span>';}
-var SF_TIP={insp:"Inspecții",botci:"Botci",regina:"Regine noi",hrana:"Hrăniri",roire:"Risc de roire",spatiu:"Spațiu",varroa:"Varroa",scade:"Colonii în scădere",provizii:"Provizii de iarnă",tratament:"Tratamente",cules:"Cules",flora:"Culesuri",regine:"Regine",backup:"Date"};
 function sfOn(){return SFATURI.setari().on!==false;}
 var SF_DAY=["duminică","luni","marți","miercuri","joi","vineri","sâmbătă"];
 function sfWxVerdictHTML(w){

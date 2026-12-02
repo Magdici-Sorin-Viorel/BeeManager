@@ -17,7 +17,7 @@ var _tvOpen={};       // open hive×treatment rows ("trId|hiveId")
 
 function trStatus(tr){
   var td=vrToday();
-  if(tr.date>td)return"planned";
+  if(trIsPlanned(tr,td))return"planned";      // also a plan whose day has passed: it waits to be started
   if(tr.done&&tr.done<=td)return"done";
   if(trEnd(tr)<td)return"done";
   var hs=trHives(tr);   // on all hives: finished when finished on every hive
@@ -62,7 +62,7 @@ function tvCardHTML(tr){
   var total=tr.endDate?vrDayDiff(tr.date,tr.endDate)+1:1;
   var day=vrDayDiff(tr.date,td)+1;
   var stBadge=st==="active"?'<span class="bg gb">▶️ '+L2("ziua","day")+' '+Math.min(day,total)+(tr.endDate?' / '+total:'')+'</span>'
-    :st==="planned"?'<span class="bg gy">🗓️ '+L2("din","from")+' '+tr.date+'</span>'
+    :st==="planned"?(trLateDays(tr,td)?'<span class="bg gr">⚠️ '+L2("întârziat","late")+' '+trLateDays(tr,td)+' '+(trLateDays(tr,td)===1?"zi":"zile")+'</span>':'<span class="bg gy">🗓️ '+L2("planificat","planned")+' '+devFmt(tr.date)+'</span>')
     :'<span class="bg gg">✅ '+L2("încheiat","finished")+'</span>';
   var prog=st==="active"&&tr.endDate?'<div class="tv-prog"><i style="width:'+Math.min(100,Math.round(day/total*100))+'%"></i></div>':'';
   var postInsp=BM.inspectii.randuri().filter(function(i){return i.postTrId===tr.id;});
@@ -80,16 +80,35 @@ function tvCardHTML(tr){
     +stBadge+'</div>'
     +'<div class="hv-meta" style="margin-top:5px;">📅 '+tr.date+(tr.endDate&&tr.endDate!==tr.date?' → '+tr.endDate:'')+(tr.dosage?' · ⚖️ '+esc(tr.dosage):'')+'</div>'
     +prog
+    +(st==="planned"?'<div class="tv-pl'+(trLateDays(tr,td)?" late":"")+'">'+(trLateDays(tr,td)?'⚠️ <b>Neînceput</b> — era planificat pe '+devFmt(tr.date)+'. Nu e trecut „sub tratament” până nu îl începi.':'🗓️ <b>Doar planificat</b> — nu e „sub tratament” până nu îl începi (din inspecție sau cu butonul de mai jos).')+'</div>':'')
     +(postInsp.length?'<div style="margin-top:6px;"><span class="bg gg">🔬 '+postInsp.length+' '+L2("eval.","eval.")+'</span>'+(lastEff?' <span class="bg gb">📈 '+esc(lastEff)+'</span>':'')+'</div>':'')
     +(tr.notes?'<div class="hv-ts" style="font-style:italic;margin-top:5px;">📝 '+esc(tr.notes)+'</div>':'')
     +'</div>'
     +(isV?'<div class="hv-sec tv-rows">'+rows+'</div>':'')
     +'<div class="hv-sec hv-act">'
     +(st==="active"?'<button class="btn sm be" style="flex:1;justify-content:center;" onclick="trFinishM(\''+tr.id+'\')">✅ '+L2("Încheie azi","Finish today")+'</button>':'')
+    +(st==="planned"?'<button class="btn sm" style="flex:1.4;justify-content:center;" onclick="trStartM(\''+tr.id+'\')">▶ '+L2("Am început","Started")+'</button>':'')
     +'<button class="btn sm gh" style="flex:1;justify-content:center;" onclick="treatM(\''+tr.id+'\')">✏️ '+L2("Editează","Edit")+'</button>'
     +'<button class="btn sm gh hv-del" onclick="delTr(\''+tr.id+'\')">🗑️</button></div>'
     +'</div>';
 }
+
+// ▶ start a planned treatment (from the Tratamente page / „De făcut” / the hive card)
+window.trStartM=function(id){
+  var tr=BM.tratamente.get(id);if(!tr)return;var td=vrToday(),late=trLateDays(tr,td);
+  var len=tr.endDate&&tr.endDate>=tr.date?vrDayDiff(tr.date,tr.endDate)+1:null;
+  openM('<div class="mt">▶ '+L2("Am început tratamentul","I started the treatment")+'</div>'
+    +'<div class="al '+(late?"alw":"ali")+'" style="font-size:.82rem;margin-bottom:10px;"><b>'+esc(trShort(tr)||"—")+'</b> · '+(tr.hiveId?esc(BM.stupi.nume(tr.hiveId)):t("tr_all_d"))
+    +'<br>'+(late?'⚠️ Era planificat pe '+devFmt(tr.date)+' — întârziat cu '+late+' '+(late===1?"zi":"zile")+'.':'🗓️ Planificat pe '+devFmt(tr.date)+'.')+'</div>'
+    +L(L2("📅 Ziua în care l-ai început","📅 The day you started it"))+'<input type="date" id="trStD" value="'+td+'" max="'+td+'">'
+    +(len?'<p class="hv-ts" style="margin:8px 0 0;">Durata rămâne '+len+' zile — data de sfârșit se mută după ziua începerii.</p>':'')
+    +'<div class="br" style="margin-top:14px;"><button class="btn" onclick="trStartSave(\''+id+'\')">▶ '+L2("Da, l-am început","Yes, started")+'</button><button class="btn gh" onclick="closeM()">'+btnC()+'</button></div>');
+};
+window.trStartSave=function(id){
+  var tr=BM.tratamente.get(id),d=($q("trStD")||{}).value||vrToday();if(!tr)return;
+  if(d>vrToday()){toast("Ziua începerii nu poate fi în viitor.","⚠️");return;}
+  trStart(tr,d);save(false);closeM();render();toast("Tratament început — stupii sunt acum „sub tratament”","💊");
+};
 
 // One hive within a treatment: summary + count history (collapsible)
 function tvHiveRowHTML(tr,h,st){
@@ -243,6 +262,18 @@ function inspTrSecHTML(hid,ex){
       +'</div>';
   }).join("");
   if(!list.length)html+='<div class="hv-ts" style="margin-bottom:6px;">'+L2("Niciun tratament în curs la acest stup.","No active treatment for this hive.")+'</div>';
+  // 🗓️ planned treatments of this hive: they start only when ticked here (or with ▶ Am început on the Tratamente page)
+  var started=(ex&&ex.trStarted)||[],stIds=started.map(function(x){return x.id;});
+  var plans=BM.tratamente.randuri().filter(function(tr){return trAppliesTo(tr,hid)&&((tr.planned&&vrDayDiff(date,tr.date)<=14&&tr.id!==(ex&&ex.trPlannedId))||stIds.indexOf(tr.id)>=0);})
+    .sort(function(a,b){return a.date<b.date?-1:1;});
+  html+=plans.map(function(tr){
+    var was=started.find(function(x){return x.id===tr.id;}),pd=was?was.date:tr.date,late=!was?trLateDays(tr,date):0;
+    return'<div class="tr-card tr-plan'+(late?" late":"")+'">'
+      +'<div class="tr-card-h">🗓️ '+L2("Tratament planificat","Planned treatment")+': '+esc(trShort(tr)||"—")+' <span class="hv-ts">· '+L2("pentru","for")+' '+devFmt(pd)+(tr.hiveId?'':' · '+L2("toți stupii","all hives"))+'</span></div>'
+      +(late?'<div class="hv-ts" style="color:var(--danger);margin:2px 0 6px;">⚠️ Întârziat cu '+late+' '+(late===1?"zi":"zile")+' — nu e început.</div>':'')
+      +'<label class="tr-fin'+(was?" on":"")+'"><input type="checkbox" class="iTrStart" data-tr="'+tr.id+'" data-prod="'+esc(tr.product||"")+'"'+(was?" checked":"")
+      +' onchange="this.parentNode.classList.toggle(\'on\',this.checked)">▶ '+L2("L-am început azi","I started it today")+(tr.hiveId?'':' ('+L2("la toți stupii","on all hives")+')')+'</label>'
+      +'</div>';}).join("");
   // count linked to a treatment no longer in the list (old inspection being edited)
   if(!vrShown&&linked)html+='<div id="iVrSec">'+inspVarroaSecHTML(hid,ex,date,null,true)+'</div>';
   var pl=ex&&ex.trPlannedId?BM.tratamente.rand(ex.trPlannedId):null;
@@ -301,6 +332,12 @@ function inspTrSave(o,prev){
     if(all)tr.done=o.date;else{tr.doneHives=tr.doneHives||{};tr.doneHives[o.hiveId]=o.date;}
     o.trFinished.push({id:tr.id,all:all,date:o.date});
   });
+  // ▶ planned treatments started in this inspection (undo first what the previous save did, then redo what is ticked)
+  var prevS=(prev&&prev.trStarted)||[];o.trStarted=[];
+  if(!$q("iTrPl")){o.trStarted=prevS;return;}          // the form has no treatment section (short form): nothing changes
+  var ticked={};[].forEach.call(document.querySelectorAll(".iTrStart"),function(cb){ticked[cb.dataset.tr]=cb.checked;});
+  prevS.forEach(function(was){if(ticked[was.id]===true&&was.on===o.date){o.trStarted.push(was);ticked[was.id]=null;}else trUnstart(was);});
+  Object.keys(ticked).forEach(function(id){if(ticked[id]!==true)return;var tr=BM.tratamente.rand(id);if(tr&&tr.planned)o.trStarted.push(trStart(tr,o.date));});
   var plOn=$q("iTrPl")&&$q("iTrPl").checked;
   var prevPl=prev&&prev.trPlannedId?BM.tratamente.rand(prev.trPlannedId):null;
   if(plOn){
@@ -309,12 +346,14 @@ function inspTrSave(o,prev){
     var all2=(document.querySelector("input[name='iTrPlS']:checked")||{}).value==="all";
     var tg=($q("iTrPlTg")||{}).value||"varroa",dz=(($q("iTrPlN")||{}).value||"").trim();
     var data={product:prod,hiveId:all2?null:o.hiveId,date:start,endDate:end,target:tg,disease:dz};
-    if(prevPl)Object.assign(prevPl,data);
-    else{prevPl=Object.assign({id:uid(),dosage:"",notes:L2("Planificat din inspecția din","Planned from the inspection of")+" "+o.date+(dz?" · "+dz:""),fromInspection:o.id},data);BM.tratamente.adauga(prevPl);}
+    // a start day after the inspection = a plan (it waits to be started); the inspection's own day = started now
+    var isPlan=start>o.date;
+    if(prevPl){var keep=prevPl.planned&&prevPl.date===start;Object.assign(prevPl,data);if(isPlan||keep)prevPl.planned=true;else delete prevPl.planned;}
+    else{prevPl=Object.assign({id:uid(),dosage:"",notes:L2("Planificat din inspecția din","Planned from the inspection of")+" "+o.date+(dz?" · "+dz:""),fromInspection:o.id},data);if(isPlan)prevPl.planned=true;BM.tratamente.adauga(prevPl);}
     o.trPlannedId=prevPl.id;
   }else{
     // unticked on edit: delete planning created from this inspection, if not started yet
-    if(prevPl&&prevPl.fromInspection===o.id&&prevPl.date>vrToday())BM.tratamente.pastreaza(function(x){return x!==prevPl;});
+    if(prevPl&&prevPl.fromInspection===o.id&&trIsPlanned(prevPl))BM.tratamente.pastreaza(function(x){return x!==prevPl;});
     o.trPlannedId=null;
   }
 }
@@ -365,7 +404,7 @@ function inspVarroaSave(insp){
   if(!el){   // no count field (no treatment ongoing) — a count said in the voice inspection is still kept (sticky board, 1 day)
     var vv=$q("iVoiceVar"),vn=vv&&vv.value!==""?Math.max(0,parseInt(vv.value)||0):null;
     if(vn==null)return;
-    var tr0=insp.trPlannedId?BM.tratamente.randuri().find(function(x){return x.id===insp.trPlannedId&&trIsVarroa(x)&&x.date<=insp.date;}):null;
+    var tr0=insp.trPlannedId?BM.tratamente.randuri().find(function(x){return x.id===insp.trPlannedId&&trIsVarroa(x)&&!x.planned&&x.date<=insp.date;}):null;
     var o0={hiveId:insp.hiveId,date:insp.date,method:"sticky",miteCount:vn,beeCount:null,hours:24,infestationPct:null,hasBrood:true,treatmentId:tr0?tr0.id:null,reapplied:false,inspectionId:insp.id};
     
     if(linked)BM.varroa.modifica(linked,o0);else BM.varroa.adauga(Object.assign({id:uid(),notes:L2("Din inspecția vocală","From the voice inspection")},o0));

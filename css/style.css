@@ -1596,3 +1596,9 @@ body.light .td-it{background:rgba(0,0,0,.03);}body.light .td-wd{background:rgba(
 .fl-trip .lnk{display:inline-block;margin-top:6px;padding:6px 0;min-height:32px;}
 body.light .fl-rel button{background:rgba(0,0,0,.04);}
 button.lnk{background:none;border:none;color:var(--info);text-decoration:underline;padding:0;font:inherit;cursor:pointer;box-shadow:none;}
+
+/* 🗓️ planned treatment: not started yet */
+.tv-pl{margin-top:8px;padding:8px 10px;border-radius:9px;font-size:.78rem;line-height:1.45;background:rgba(230,180,34,.08);border:1px dashed rgba(230,180,34,.45);}
+.tv-pl.late{background:rgba(224,124,76,.1);border:1px solid rgba(224,124,76,.55);}
+.tr-plan{border-style:dashed;border-color:rgba(230,180,34,.5);}
+.tr-plan.late{border-style:solid;border-color:rgba(224,124,76,.6);}

@@ -864,7 +864,13 @@ window.vcFill=function(){
   if(E.varN!=null){["iVrMites","iPostTrVarroa"].forEach(function(id){var el=$q(id);if(el){el.value=E.varN;fire(el);hit(el);}});}
   if(E.btcF&&$q("iBtcF")){$q("iBtcF").value=E.btcF.charAt(0).toUpperCase()+E.btcF.slice(1);hit($q("iBtcF"));}
   if(E.plastic){var pa=$q("iPlA");if(pa){if(!pa.checked){pa.checked=true;fire(pa);}if(typeof _bx!=="undefined")_bx.pl=true;hit(pa.parentNode||pa);n++;}}
-  if(E.tr){   // treatment started now = planned from this inspection with today's date (it is then active on the hive card)
+  // „am început tratamentul”: if the hive has a planned treatment (the product said, or the only one), that one is
+  // started; otherwise a new treatment starting today is written from this inspection
+  var trPlanCb=null;
+  if(E.tr){var cbs=[].slice.call(document.querySelectorAll("#MB .iTrStart")),said=String(E.tr.product||"").toLowerCase();
+    trPlanCb=cbs.filter(function(c){return said&&String(c.dataset.prod||"").toLowerCase()===said;})[0]||(cbs.length===1&&(!said||String(cbs[0].dataset.prod||"").toLowerCase().indexOf(said.split(/[ —(]/)[0])>=0)?cbs[0]:null);
+    if(trPlanCb){if(!trPlanCb.checked){trPlanCb.checked=true;fire(trPlanCb);}hit(trPlanCb.parentNode||trPlanCb);n++;}}
+  if(E.tr&&!trPlanCb){   // treatment started now = written from this inspection with today's date (it is then active on the hive card)
     var tp=$q("iTrPl");
     if(tp){if(!tp.checked){tp.checked=true;fire(tp);}
       var ps=$q("iTrPlP");if(ps&&E.tr.product)ps.value=E.tr.product;
