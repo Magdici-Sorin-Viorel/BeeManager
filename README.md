@@ -207,3 +207,5 @@ Când aplicația e finalizată:
 - Reparat: pragul de alerte inspecții — implicit 7 zile peste tot.
 - Reparat: ghilimelele sau `<` din nume/notițe nu mai strică formularele.
 - La ștergerea unui stup se șterge și snapshot-ul lui local.
+- v82–v85: baza de cunoștințe a crescut la 296 de reguli din 62 de surse (20 de cărți românești + 42 în engleză, traduse); 43 de lucrări au pași „Cum se face”.
+- v84: Curs — 684 de întrebări; fișa plantei din Calendar arată câte familii la hectar se recomandă la polenizare (21 de culturi); situația „Pastorală” din Sugestii aduce și sfaturile de polenizare.

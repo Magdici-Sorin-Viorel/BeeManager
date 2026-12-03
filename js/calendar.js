@@ -133,6 +133,7 @@ window.calPlM=function(id){
     +'<div class="cl-kv">'+(st.inBloom?'<span>⏳ '+L2("încă","still")+' ~'+Math.max(0,st.left)+' '+t("hv_days")+'</span>':'')+'<span>🍯 '+L2("nectar","nectar")+' '+dots(p.nec)+'</span><span>🟡 '+L2("polen","pollen")+' '+dots(p.pol)+'</span>'+(p.kg?'<span>⚖️ '+p.kg+' kg/ha</span>':'')+'<span>🌡️ '+showTempRange(p.nt[0],p.nt[1])+'</span></div>'
     +'<div class="hv-ts" style="margin-top:8px;">📍 '+esc(p.z)+'</div>'
     +(p.dc?'<div style="margin-top:6px;font-size:.85rem;">'+esc(p.dc)+'</div>':'')
+    +(typeof POLENIZ!=="undefined"&&POLENIZ[p.id]?'<div class="cl-polz">🐝 <b>'+L2("Polenizare","Pollination")+':</b> '+POLENIZ[p.id][0]+' '+L2("familii puternice la hectar","strong colonies per hectare")+'<span class="hv-dim"> · '+esc(POLENIZ[p.id][1])+'</span></div>':'')
     +(obs.length?'<div class="cl-obs-l">'+obs.map(function(c){return'<span class="cl-ob">'+(c.o.phase==="peak"?"💯":"🌱")+' '+c.o.date.slice(8,10)+'.'+c.o.date.slice(5,7)+'</span>';}).join("")+'</div>':'')
     +'<div class="fl-pm"><button class="gen-chip'+(BM.flora.eAMea(p.id)?" on":"")+'" onclick="BM.flora.seteazaAMea(\''+p.id+'\',!BM.flora.eAMea(\''+p.id+'\'));closeM();render();">'+(BM.flora.eAMea(p.id)?"★ În flora mea":"☆ Pune în flora mea")+'</button>'
     +'<button class="gen-chip" onclick="flEditM(\''+p.id+'\')">✏️ Schimbă datele</button></div>'

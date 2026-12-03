@@ -122,3 +122,29 @@ var MELIFERE=[
   {id:"iarban",zn:"m",n:"Iarbă neagră",ne:"Heather",lat:"Calluna vulgaris",ic:"💜",cat:"sec",b:[7,20,9,5],pk:[8,1,8,25],nec:3,pol:1,kg:"100–200",nt:[16,26],z:"munte (pajiști acide, turbării)",dc:"Cules târziu de munte; miere gelatinoasă."},
   {id:"topinambur",zn:"cd",n:"Topinambur",ne:"Jerusalem artichoke",lat:"Helianthus tuberosus",ic:"🌻",cat:"sec",b:[9,1,10,15],pk:[9,10,10,5],nec:2,pol:2,nt:[14,24],z:"lunci, margini de sate",dc:"Polen și nectar pentru albina de iernare."}
 ];
+
+// 🐝 Pollination service: strong colonies per hectare, where the books give a figure (knowledge base, pollination handbook).
+// id → [colonies/ha, short note]. Shown on the plant sheet (calendar.js: calPlM) — BM.flora.polenizare(id).
+var POLENIZ={
+  rapita:["2–5","Familii puternice, la marginea solei sau în sole mari în grupuri."],
+  floarea:["2–3","Hibrizii noi leagă și singuri, dar cu albine sămânța e mai plină."],
+  mar:["1–3","Grupuri mici răspândite în livadă; soiurile au nevoie de polen de la alt soi."],
+  par:["2–5","Floarea e puțin atrăgătoare: adu stupii după ce a început înflorirea."],
+  cais:["2–3","Înflorește devreme, pe frig: grupuri mici, răspândite în livadă."],
+  piersic:["1–3","Livezile tinere cer mai puține familii, cele pe rod mai multe."],
+  prun:["2–3","Stupii se răspândesc prin livadă și se scot după înflorire."],
+  cires:["2–12","Înflorire scurtă, pe vreme rece: cu cât mai multe familii, cu atât mai sigur."],
+  visin:["2–12","Ca la cireș: familii puternice, în grupuri la fiecare 2–4 ha."],
+  trifoi:["2–3","Pentru sămânță; stupina la cel mult 1,5 km de solă."],
+  trifoih:["2–7","Pentru sămânță; solele mici cer mai multe familii la hectar."],
+  ghizdei:["2–7","Pentru sămânță; stupii în solă sau lângă ea."],
+  mazariche:["2–5","Pentru sămânță; o singură familie la hectar nu ajunge."],
+  spar:["5–7","Foarte cercetată de albine; stupii aproape de solă."],
+  lucerna:["5–12","Pentru sămânță; grupuri de stupi la fiecare ~150 m prin solă."],
+  mustar:["2–5","Stupii la marginea solei."],
+  hrisca:["2–5","Nectar numai dimineața; fiecare floare are nevoie de 5–6 vizite."],
+  dovleac:["1–3","Florile se deschid dimineața devreme."],
+  pepeni:["2–3","Stupii la umbră, pe marginea solei; legarea scade cu distanța."],
+  coacaz:["3","Cu sub o familie la hectar leagă doar jumătate din fructe."],
+  zmeur:["1–2","Albinele îl caută singure; ajung puține familii."]
+};

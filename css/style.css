@@ -1710,3 +1710,6 @@ body.light .cs-o{background:rgba(0,0,0,.03);}body.light .cs-o b{background:rgba(
 .pt-o{border:1px solid var(--bdr);border-radius:10px;padding:9px 10px;margin:6px 0;font-size:.82rem;line-height:1.45;border-left:4px solid #3fb950;}
 .pt-o.n2{border-left-color:var(--gold);}.pt-o.n3{border-left-color:var(--danger);}
 .pt-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}
+
+/* plant sheet: pollination line */
+.cl-polz{margin-top:8px;font-size:.85rem;padding:8px 10px;border-radius:var(--rs);background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.25);}

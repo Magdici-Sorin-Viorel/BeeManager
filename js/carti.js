@@ -219,7 +219,7 @@ var CARTI=(function(){
     else if(ur.length)add({id:"cules",ico:"🌸",urg:2,t:ur[0].S.urmeaza.nume+" începe în "+ur[0].S.urmeaza.inZile+" "+(ur[0].S.urmeaza.inZile===1?"zi":"zile"),de:"Urmează un cules principal: e momentul pregătirii.",stupi:[],sel:function(r){return r.te==="cules"||/spatiu_cules|faguri_recolta|stop_hranire|uniformizare|gratie_cu_8|cantar|al_treilea|magazin/.test(r.k);}});
     if(hs.some(function(x){return x.S.dupaCules;}))add({id:"dupacules",ico:"🧺",urg:2,t:"Imediat după cules",de:"Un cules principal s-a încheiat în ultimele două săptămâni.",stupi:[],key:"dupaCules",sel:function(r){return r.w&&r.w.dupaCules;}});
     var trips=BM.pastorala.randuri().filter(function(p){return p.startDate&&!p.endDate&&hvDaysSince(p.startDate)>=-14&&(pActive(p)||p.startDate>td);});
-    if(trips.length)add({id:"pastoral",ico:"🚚",urg:1,t:"Pastorală "+(trips[0].startDate>td?"planificată":"în curs"),de:(trips[0].startDate>td?"Pleci pe "+devFmt(trips[0].startDate):"Ai stupi plecați")+(trips[0].location?" — "+trips[0].location:"")+".",stupi:[],sel:te("pastoral")});
+    if(trips.length)add({id:"pastoral",ico:"🚚",urg:1,t:"Pastorală "+(trips[0].startDate>td?"planificată":"în curs"),de:(trips[0].startDate>td?"Pleci pe "+devFmt(trips[0].startDate):"Ai stupi plecați")+(trips[0].location?" — "+trips[0].location:"")+".",stupi:[],sel:function(r){return r.te==="pastoral"||r.te==="polenizare"||/mutare_stup|stropiri|neonic/.test(r.k);}});
     // weather: the rules that have a weather window open this week
     if(days.length){
       var tmx=Math.max.apply(null,days.map(function(d){return d.tmax;})),tmn=Math.min.apply(null,days.map(function(d){return d.tmin;}));
