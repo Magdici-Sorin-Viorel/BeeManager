@@ -58,7 +58,7 @@ function fdPortions(f){
 function fdSumQty(f){f.qty=parseFloat(fdPortions(f).reduce(function(s,p){return s+(parseFloat(p.qty)||0);},0).toFixed(2));return f.qty;}
 function fdType(f){var tp=(t("hr_types")||[]).find(function(x){return x.v===f.feedType;});return tp||{l:"📦 "+(f.feedType||"?"),u:f.unit||"kg"};}
 function fdTypeShort(f){return fdType(f).l.replace(/^[^ ]+ /,"").replace(/\s*\(.*\)$/,"");}
-function fdTypeIco(f){return fdType(f).l.split(" ")[0];}
+function fdTypeIco(f){return ico("hrana_"+f.feedType,fdType(f).l.split(" ")[0],"ic-fd");}
 function fdHiveNames(f,hids){
   hids=hids||fdHives(f);
   if(f.allHives&&hids.length===BM.stupi.randuri().length)return L2("Toți stupii","All hives");
@@ -149,7 +149,7 @@ function renderHranire(){
   var isEN=D.settings.lang==="en";
   var feedings=BM.hraniri.randuri()||[];
   if(!BM.stupi.randuri().length){
-    setP('<h2 style="margin-bottom:12px;"><i class="fas fa-bowl-rice" style="color:var(--gold)"></i> '+t("hr_title")+'</h2><div class="al alw">'+t("hr_no_hives")+'</div>');
+    setP('<h2 style="margin-bottom:12px;">'+icoPg("hranire","fa-bowl-rice","ic-h2")+' '+t("hr_title")+'</h2><div class="al alw">'+t("hr_no_hives")+'</div>');
     return;
   }
   var today=fdToday();
@@ -267,7 +267,7 @@ function renderHranire(){
   var body=_hrTab==="hist"?filterH+'<div class="fd-sum">'+filtered.length+' hrăniri · total <b>'+fdNum(totQty)+'</b> kg+L</div>'+listH
     :_hrTab==="stats"?filterH+statH+hvCardsH+typeBarH+chartH
     :nowH+plH+(!active.length&&!planned.length?'':'');
-  setP('<div class="hv-top"><h2><i class="fas fa-bowl-rice" style="color:var(--gold)"></i> '+t("hr_title")+'</h2>'
+  setP('<div class="hv-top"><h2>'+icoPg("hranire","fa-bowl-rice","ic-h2")+' '+t("hr_title")+'</h2>'
     +'<button class="btn" onclick="hrM(\'\')">'+t("hr_new")+'</button></div>'
     +'<div class="tv-tabs">'+tab("now","🍬 Acum",active.length+planned.length)+tab("hist","📜 Istoric",started.length)+tab("stats","📊 Statistici",null)+'</div>'
     +body);

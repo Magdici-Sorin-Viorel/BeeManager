@@ -107,7 +107,7 @@ function hvPlBadge(h){var n=parseInt(h&&h.plastic)||0;return n?'<span class="bg 
 function hvWinterBanner(h){
   var w=hvWinterState(h);if(!w)return"";
   var fd={ok:["ok","provizii suficiente"],limit:["lim","provizii la limită"],low:["low","provizii insuficiente — de hrănit"]}[w.food]||null;
-  return'<div class="hv-win'+(fd?" "+fd[0]:"")+'">❄️ <b>În iernare</b> din '+devFmt(w.since)
+  return'<div class="hv-win'+(fd?" "+fd[0]:"")+'">'+ico("stare_iernare","❄️","ic-in")+' <b>În iernare</b> din '+devFmt(w.since)
     +(w.frames!=null?' · 🐝 ghem pe '+w.frames+' rame':'')+(fd?' · 🍯 '+fd[1]:'')+'</div>';
 }
 // a hive's inspections, newest first — from the per-hive index (BM.idx, api.js), built once per data change
@@ -162,10 +162,10 @@ function hvAgo(dateStr){
 // Queen: always, on one short line (status shown only if not „activă”)
 function hvQueenLine(h){
   var q=hqCurrent(h.id);
-  if(!q)return'<div class="hv-q bad">👑 '+t("h_no_q")+'</div>';
+  if(!q)return'<div class="hv-q bad">'+ico("btn_matca","👑","ic-in")+' '+t("h_no_q")+'</div>';
   var stCls=(t("qs_cls")||{})[q.status]||"gy";
   var sc=typeof qScoreOf==="function"?qScoreOf(q):null;
-  return'<div class="hv-q">👑 <b>'+esc(q.race||"Rasă nenotată")+'</b>'+(q.yr?' <span class="hv-dim">\''+String(q.yr).slice(2)+'</span>':'')+(typeof qCodeTag==="function"?' '+qCodeTag(q):'')+(sc!=null?' '+genScoreBadge(sc):'')
+  return'<div class="hv-q">'+ico("btn_matca","👑","ic-in")+' <b>'+esc(q.race||"Rasă nenotată")+'</b>'+(q.yr?' <span class="hv-dim">\''+String(q.yr).slice(2)+'</span>':'')+(typeof qCodeTag==="function"?' '+qCodeTag(q):'')+(sc!=null?' '+genScoreBadge(sc):'')
     +(q.status&&q.status!=="activă"?' <span class="bg '+stCls+'">'+cap(hqStatusLbl(q.status))+'</span>':'')+'</div>';
 }
 
@@ -322,7 +322,7 @@ function hvCardHTML(h,opt){
   opt=opt||{};
   var insps=hvInsps(h.id);
   var sc=h.sc==="red"?"red":h.sc==="yellow"?"yellow":"green";
-  var meta=[h.loc?"📍 "+esc(h.loc):"",esc((h.mod||"").replace(/\s*rame$/i,"")),h.mat?matIc(h.mat)+" "+esc(h.mat):""].filter(Boolean).join(" · ");
+  var meta=[h.loc?"📍 "+esc(h.loc):"",(h.mod?ico(icoStup(h),"","ic-in")+" ":"")+esc((h.mod||"").replace(/\s*rame$/i,"")),h.mat?matIc(h.mat)+" "+esc(h.mat):""].filter(Boolean).join(" · ");
   return'<div class="c hv-card s-'+sc+'">'
     // 1. header
     +'<div class="hv-sec hv-hd">'
@@ -345,8 +345,8 @@ function hvCardHTML(h,opt){
     +hvInspSecHTML(h,insps)
     // 6. actions: one main button + small round ones
     +'<div class="hv-sec hv-act">'
-    +'<button class="btn hv-act-main" onclick="inspM(\''+h.id+'\')">🔍 '+t("hv_new_insp")+'</button>'
-    +'<button class="hv-ib" onclick="vcOpen(\''+h.id+'\')" title="Inspecție vocală" aria-label="Inspecție vocală">🎙️</button>'
+    +'<button class="btn hv-act-main" onclick="inspM(\''+h.id+'\')">'+ico("btn_inspectie","🔍","ic-in")+' '+t("hv_new_insp")+'</button>'
+    +'<button class="hv-ib" onclick="vcOpen(\''+h.id+'\')" title="Inspecție vocală" aria-label="Inspecție vocală">'+ico("btn_voce","🎙️","ic-ib")+'</button>'
     +'<button class="hv-ib" onclick="nucM(\'\',\''+h.id+'\')" title="Fă roi din acest stup" aria-label="Fă roi din acest stup">🐝</button>'
     +'<button class="hv-ib hv-del" onclick="delH(\''+h.id+'\')" title="'+t("h_del_c")+'" aria-label="Șterge stupul">🗑️</button>'
     +'</div>'
@@ -382,18 +382,18 @@ function hvSummaryHTML(){
   var hs=BM.stupi.randuri().filter(function(h){return !hvIsNuc(h);});
   var n=function(f){return hs.filter(f).length;};
   var chips=[
-    ['gg','💪 '+n(function(h){return h.str==="puternic";})+' '+t("hv_s_strong")],
-    ['gy','⚡ '+n(function(h){return h.str==="mediu";})+' '+t("hv_s_med")],
-    ['gr','⚠️ '+n(function(h){return h.str==="slab";})+' '+t("hv_s_weak")]
+    ['gg',ico("stare_puternic","💪","ic-in")+' '+n(function(h){return h.str==="puternic";})+' '+t("hv_s_strong")],
+    ['gy',ico("stare_mediu","⚡","ic-in")+' '+n(function(h){return h.str==="mediu";})+' '+t("hv_s_med")],
+    ['gr',ico("stare_slab","⚠️","ic-in")+' '+n(function(h){return h.str==="slab";})+' '+t("hv_s_weak")]
   ];
   var tr=n(function(h){return hvTreatInfo(h.id).active.length>0;});
   var pa=n(function(h){return !!hvPastActive(h.id);});
   var fe=n(function(h){return hvIsFed(h.id);});
   if(tr)chips.push(['gb','💊 '+tr+' '+t("hv_s_tr")]);
   if(pa)chips.push(['gb','🚚 '+pa+' '+t("hv_s_past")]);
-  if(fe)chips.push(['gg','🍬 '+fe+' '+t("hv_s_fed")]);
+  if(fe)chips.push(['gg',ico("stare_sub_hranire","🍬","ic-in")+' '+fe+' '+t("hv_s_fed")]);
   var wi=n(function(h){return !!hvWinterState(h);});
-  if(wi)chips.push(['gb','❄️ '+wi+' în iernare']);
+  if(wi)chips.push(['gb',ico("stare_iernare","❄️","ic-in")+' '+wi+' în iernare']);
 
   return'<div class="hv-sum">'+chips.map(function(c){return'<span class="bg '+c[0]+'">'+c[1]+'</span>';}).join("")+'</div>';
 }
@@ -431,6 +431,10 @@ function hvHiveIcon(h){
   lbl=(ns>1?ns+" cuiburi · ":"")+lbl;
   // non-standard hive (boxes of more than 12 frames) → drawn wide, with the frames per box under it
   var big=Math.max(hvCap1(h),(Array.isArray(h&&h.nestF)?h.nestF:[]).reduce(function(a,x){return Math.max(a,parseInt(x.size)||0);},0));
+  // drawn icon pack on → the picture of the hive (with supers / by model) instead of the small CSS drawing
+  if(icoOn()){var pn=hvWinterState(h)?"card_iernare":n?"card_cu_magazii":icoStup(h);   // wintering → the snowy hive
+    if(POZEDB.are(pn))return'<div class="hv-ico pic" title="'+lbl+'">'+ico(pn,"","ic-hv")
+    +(n||ns>1||big>12?'<span class="hv-ico-n">'+[big>12?big+' rame':'',ns>1?ns+' '+L2("cuib.","boxes"):'',n?n+' '+L2("mag.","sup."):''].filter(Boolean).join(' · ')+'</span>':'')+'</div>';}
   if(big>12){return'<div class="hv-ico wide" title="Stup nestandard · '+big+' rame / cuib · '+lbl+'"><i class="r"></i>'+(n>6?'<i class="more">+'+(n-6)+'</i>':'')+sup+bx+'<i class="ft"></i>'
     +'<span class="hv-ico-n">'+big+' rame'+(ns>1?' · '+ns+' cuib.':'')+(n?' · '+n+' mag.':'')+'</span></div>';}
   return'<div class="hv-ico" title="'+lbl+'"><i class="r"></i>'+(n>6?'<i class="more">+'+(n-6)+'</i>':'')+sup+bx+'<i class="ft"></i>'
@@ -492,8 +496,8 @@ function hvGridHTML(q){
   var all=BM.stupi.randuri().filter(function(h){return nucTab?hvIsNuc(h):!hvIsNuc(h);});
   var list=hvFilter(q).filter(function(h){return nucTab?hvIsNuc(h):!hvIsNuc(h);});
   if(!all.length)return nucTab
-    ?'<div class="al ali">🐝 '+L2("Niciun roi în formare. Apasă «🐝 Roi nou» sau butonul 🐝 de pe cardul unui stup donator.","No nucs in progress. Tap «🐝 New nuc» or the 🐝 button on a donor hive's card.")+'</div>'
-    :'<div class="al ali">'+t("hv_empty")+'</div>';
+    ?'<div class="al ali">'+ico("stupi_nucleu","🐝","ic-in")+' '+L2("Niciun roi în formare. Apasă «🐝 Roi nou» sau butonul 🐝 de pe cardul unui stup donator.","No nucs in progress. Tap «🐝 New nuc» or the 🐝 button on a donor hive's card.")+'</div>'
+    :(icoOn()?'<div class="ic-empty">'+ico("stupi_niciun_stup","")+'<div>'+t("hv_empty")+'</div></div>':'<div class="al ali">'+t("hv_empty")+'</div>');
   if(!list.length)return'<div class="al ali">'+t("h_not_found")+' "'+esc(q)+'".</div>';
   if(nucTab)return'<div class="g gc hv-grid">'+list.map(nucCardHTML).join("")+'</div>';
   // hives away on migration: only a small band (full card is in Pastorare)
@@ -516,9 +520,9 @@ function renderHives(q){
   var nucTab=_hvTab==="nucs",cur=nucTab?nu:st,warn=nu.filter(hvNucAlert).length;
   var tabs='<div class="tv-tabs hv-tabs">'
     +'<button class="tv-tab'+(!nucTab?" on":"")+'" onclick="hvTab(\'hives\')">🏠 '+t("h_title")+' <span class="bg gy">'+st.length+'</span></button>'
-    +'<button class="tv-tab'+(nucTab?" on":"")+'" onclick="hvTab(\'nucs\')">🐝 '+L2("Roiuri","Nucs")+' <span class="bg gy">'+nu.length+'</span>'+(warn?' <span class="hv-tab-dot" title="'+L2("Cer atenție","Need attention")+'">⚠️</span>':'')+'</button>'
+    +'<button class="tv-tab'+(nucTab?" on":"")+'" onclick="hvTab(\'nucs\')">'+ico("meniu_roiuri","🐝","ic-in")+' '+L2("Roiuri","Nucs")+' <span class="bg gy">'+nu.length+'</span>'+(warn?' <span class="hv-tab-dot" title="'+L2("Cer atenție","Need attention")+'">⚠️</span>':'')+'</button>'
     +'</div>';
-  setP('<div class="hv-top"><h2><i class="fas fa-house" style="color:var(--gold)"></i> '+t("h_title")+'</h2>'
+  setP('<div class="hv-top"><h2>'+icoPg("hives","fa-house","ic-h2")+' '+t("h_title")+'</h2>'
     +(nucTab?'<button class="btn" onclick="nucM()">🐝 '+L2("Roi nou","New nuc")+'</button>':'<button class="btn" onclick="hiveM()">'+t("h_new")+'</button>')+'</div>'
     +sfTodoHTML()      // 📋 „De făcut” sits above the Stupi / Roiuri tabs: it is about the whole apiary, not one tab
     +tabs

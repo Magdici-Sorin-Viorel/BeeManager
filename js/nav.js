@@ -86,9 +86,10 @@ window.closeMoreDrw=function(after){
 };
 
 function buildNav(){
+  if(typeof icoStart==="function")setTimeout(icoStart,0);   // drawn icon pack: swap emoji for pictures (core.js)
   // ── Desktop sidebar nav ──────────────────────────────────────
   var html=PGS.map(function(p){
-    return'<div class="ni'+(p.id===curP?" on":"")+'" title="'+t(p.lk)+'" onclick="go(\''+p.id+'\')"><i class="fas '+p.i+'"></i><span>'+t(p.lk)+'</span></div>';
+    return'<div class="ni'+(p.id===curP?" on":"")+'" title="'+t(p.lk)+'" onclick="go(\''+p.id+'\')">'+icoPg(p.id,p.i)+'<span>'+t(p.lk)+'</span></div>';
   }).join("");
   document.getElementById("nav").innerHTML=html;
 
@@ -102,7 +103,7 @@ function buildNav(){
   // Bottom bar: 4 items + More button
   mobNav.innerHTML=primaryPgs.map(function(p){
     return'<button class="mob-ni'+(curP===p.id?" active":"")+'" onclick="go(\''+p.id+'\')">'
-      +'<i class="fas '+p.i+'"></i><span>'+t(p.lk)+'</span></button>';
+      +''+icoPg(p.id,p.i)+'<span>'+t(p.lk)+'</span></button>';
   }).join("")
   +'<button class="mob-ni'+(_moreOpen||moreActive?" active":"")+'" id="moreBtnNav" onclick="_moreOpen?closeMoreDrw():openMoreDrw()">'
     +'<i class="fas fa-ellipsis"></i><span>'+(D.settings.lang==="en"?"More":"Mai mult")+'</span></button>';
@@ -112,7 +113,7 @@ function buildNav(){
   if(grid){
     grid.innerHTML=morePgs.map(function(p){
       return'<button class="drw-ni'+(curP===p.id?" active":"")+'" onclick="go(\''+p.id+'\')">'
-        +'<i class="fas '+p.i+'"></i><span>'+t(p.lk)+'</span></button>';
+        +''+icoPg(p.id,p.i)+'<span>'+t(p.lk)+'</span></button>';
     }).join("");
   }
 }
@@ -133,7 +134,7 @@ function go(p){
   buildNav();
   var pg=PGS.find(function(x){return x.id===p;});
   var tbt=document.getElementById("tbt");
-  if(tbt){tbt.innerHTML=pg?'<i class="fas '+pg.i+'" style="margin-right:7px;opacity:.85;"></i>'+t(pg.lk):p;}
+  if(tbt){tbt.innerHTML=pg?(icoOn()?icoPg(pg.id,pg.i,"ic-tb"):'<i class="fas '+pg.i+'" style="margin-right:7px;opacity:.85;"></i>')+t(pg.lk):p;}
   // Update topbar weather mini-widget
   var twi=document.getElementById("tbWIcon");
   var twt=document.getElementById("tbWTemp");

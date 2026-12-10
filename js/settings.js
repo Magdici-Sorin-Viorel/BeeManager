@@ -133,7 +133,7 @@ function renderSettings(){
     var grp=function(title,ids){return'<div class="se-grp-t">'+title+'</div><div class="c se-list">'+SEC.filter(function(x){return ids.indexOf(x.id)>=0;}).map(function(x){
       return'<div class="se-item" role="button" onclick="seOpen(\''+x.id+'\')"><span class="se-ico">'+x.ico+'</span>'
         +'<div class="se-it"><b>'+x.t+'</b><div class="hv-ts">'+x.s+'</div></div><span class="hv-arr">›</span></div>';}).join("")+'</div>';};
-    setP('<h2 style="margin-bottom:12px;font-size:1.2rem;"><i class="fas fa-sliders" style="color:var(--gold)"></i> '+t("se_title")+'</h2>'
+    setP('<h2 style="margin-bottom:12px;font-size:1.2rem;">'+icoPg("settings","fa-sliders","ic-h2")+' '+t("se_title")+'</h2>'
       +grp("Date",["backup","raport","fisa","registru","qr","arc"])
       +grp("Aplicația",["sfaturi","voice","share","menu","alert","disp","wx"])
       +grp("Altele",["snap","demo"]));

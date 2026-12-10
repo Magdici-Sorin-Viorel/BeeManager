@@ -1713,3 +1713,24 @@ body.light .cs-o{background:rgba(0,0,0,.03);}body.light .cs-o b{background:rgba(
 
 /* plant sheet: pollination line */
 .cl-polz{margin-top:8px;font-size:.85rem;padding:8px 10px;border-radius:var(--rs);background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.25);}
+
+/* drawn icon pack (img/ico, core.js: ico()) — on/off in Setări → Afișaj */
+.ic{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.28em;object-fit:contain;user-select:none;-webkit-user-drag:none;flex:0 0 auto;}
+.ic-nav{width:24px;height:24px;vertical-align:middle;opacity:.72;filter:saturate(.75);transition:opacity .15s,transform .15s;}
+.ni.on .ic-nav,.mob-ni.active .ic-nav,.drw-ni.active .ic-nav{opacity:1;filter:none;transform:scale(1.08);}
+.mob-ni .ic-nav{width:26px;height:26px;}
+.drw-ni .ic-nav{width:34px;height:34px;opacity:1;filter:none;}
+.ic-tb{width:22px;height:22px;margin-right:7px;vertical-align:-.3em;}
+.ic-h2{width:1.45em;height:1.45em;vertical-align:-.32em;margin-right:2px;}
+.ic-si{width:46px;height:46px;vertical-align:middle;}
+.ic-fd{width:32px;height:32px;vertical-align:middle;}
+.fd-ico.sm .ic-fd{width:24px;height:24px;}
+.ic-in{width:1.35em;height:1.35em;}
+.ic-empty{text-align:center;padding:28px 14px;color:var(--mut);font-size:.9rem;line-height:1.45;}
+.ic-empty .ic{display:block;width:120px;height:120px;margin:0 auto 12px;}
+.ic-ib{width:24px;height:24px;vertical-align:middle;}
+.ic-e{width:1.25em;height:1.25em;vertical-align:-.26em;}
+.ic-hv{width:54px;height:54px;display:block;}
+.hv-ico.pic,.nuc-ico.pic{gap:2px;margin-top:0;}
+.ct .ic-e,.mt .ic-e,h2 .ic-e,h3 .ic-e{width:1.4em;height:1.4em;}
+.fd-ico .ic-e,.se-ico .ic-e,.kb-si .ic-e,.td-i .ic-e{width:1.15em;height:1.15em;vertical-align:middle;}

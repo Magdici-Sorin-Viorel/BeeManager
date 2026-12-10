@@ -209,3 +209,6 @@ Când aplicația e finalizată:
 - La ștergerea unui stup se șterge și snapshot-ul lui local.
 - v82–v85: baza de cunoștințe a crescut la 296 de reguli din 62 de surse (20 de cărți românești + 42 în engleză, traduse); 43 de lucrări au pași „Cum se face”.
 - v84: Curs — 684 de întrebări; fișa plantei din Calendar arată câte familii la hectar se recomandă la polenizare (21 de culturi); situația „Pastorală” din Sugestii aduce și sfaturile de polenizare.
+- v86 (probă): iconițe desenate în `img/ico/` (72 de imagini WebP tăiate din planșele generate cu AI), folosite în meniu, titlurile paginilor, Sugestii, Curs, Hrănire și pe cardul stupului. 
+  **Întoarcere completă la varianta fără iconițe:** `BeeManagerPro_snapshots/MARKER_2026-12-10_v85_inainte_de_iconite` (folder + zip) e copia exactă a aplicației dinainte.
+- v89: **baza de date de poze** — `js/poze.js` e singurul loc care știe de pozele aplicației: catalogul `POZE` (câte un fișier pentru fiecare poză, toate în `img/ico/`) și `POZE_LOC` (locurile în care apare o poză → poza de bază). Aceeași poză poate servi oricâte locuri; nu există copii. Pozele le schimbă doar dezvoltatorul, în acest fișier; utilizatorul nu are nicio setare pentru ele (v90). `POZE_ON=false` le oprește pe toate. Verificare: `poze/verifica.py`.

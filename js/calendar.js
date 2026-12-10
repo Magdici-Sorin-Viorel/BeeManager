@@ -71,7 +71,7 @@ function renderCalendar(){
   var A=plAdjModel(yr),curObs=A.cur.slice().sort(function(a,b){return a.o.date<b.o.date?1:-1;});
   var tot=A.avgRaw!=null?A.avgRaw:null;
   // ═══ Board layout: ring for the main flow, swipeable cards, field chips, year bars ═══
-  var head='<div class="hv-top"><h2><i class="fas fa-calendar-days" style="color:var(--gold)"></i> '+t("cal_title")+'</h2>'
+  var head='<div class="hv-top"><h2>'+icoPg("calendar","fa-calendar-days","ic-h2")+' '+t("cal_title")+'</h2>'
     +'<button class="btn" onclick="bloomObsM()">👀 '+L2("Am văzut înflorit","I saw it bloom")+'</button></div>';
   // observation chip + observations grouped by plant
   var obChip=function(c){var dv=c.raw;

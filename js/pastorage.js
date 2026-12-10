@@ -100,7 +100,7 @@ function renderPastorage(){
       +'<div class="c fd-stat"><div class="ct">🌸 Pe culesuri</div>'+rows(group("target"),"🌸")+'</div>'
     :'<div class="al ali">Încă nu ai nicio pastorare înregistrată.</div>';
   var tab=function(id,lbl,n){return'<button class="tv-tab'+(_psTab===id?" on":"")+'" onclick="_psTab=\''+id+'\';renderPastorage();">'+lbl+(n!=null?' <span class="bg gy">'+n+'</span>':'')+'</button>';};
-  setP('<div class="hv-top"><h2><i class="fas fa-truck" style="color:var(--gold)"></i> '+t("past_title")+'</h2>'
+  setP('<div class="hv-top"><h2>'+icoPg("pastorare","fa-truck","ic-h2")+' '+t("past_title")+'</h2>'
     +'<button class="btn" onclick="pastorM()">🚚 '+L2("Plec în pastorare","Go on migration")+'</button></div>'
     +'<div class="tv-tabs">'+tab("now","🚚 Acum",act.length+future.length)+tab("hist","📜 Istoric",done.length)+tab("stats","📊 Statistici",null)+'</div>'
     +(_psTab==="hist"?histH:_psTab==="stats"?statsH:nowBody));

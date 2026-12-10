@@ -11,7 +11,7 @@
 // When you add a new file to the project, add it to the list below too.
 // When you change the list, bump the number in CACHE.
 
-var CACHE = "beemanager-v85";
+var CACHE = "beemanager-v90";
 
 var FILES = [
   "./",
@@ -22,7 +22,7 @@ var FILES = [
   "js/i18n.js",
   "js/core.js",
   "js/db.js",
-  "js/store.js","js/api.js",
+  "js/store.js","js/api.js","js/poze.js",
   "js/plants.js","js/flora.js",
   "js/config.js",
   "js/weather.js",
@@ -67,7 +67,81 @@ var FILES = [
   "icons/icon-512.png",
   "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
-  "icons/apple-touch-icon.png"
+  "icons/apple-touch-icon.png",
+  // drawn icon pack (72 pictures)
+  "img/ico/gen_nod.webp",
+  "img/ico/meniu_stupi.webp",
+  "img/ico/meniu_scan.webp",
+  "img/ico/meniu_cules.webp",
+  "img/ico/meniu_hranire.webp",
+  "img/ico/meniu_tratamente.webp",
+  "img/ico/meniu_sugestii.webp",
+  "img/ico/meniu_curs.webp",
+  "img/ico/meniu_pastorare.webp",
+  "img/ico/meniu_calendar.webp",
+  "img/ico/meniu_genealogie.webp",
+  "img/ico/meniu_setari.webp",
+  "img/ico/meniu_roiuri.webp",
+  "img/ico/btn_inspectie.webp",
+  "img/ico/btn_voce.webp",
+  "img/ico/btn_varroa.webp",
+  "img/ico/btn_plan_anual.webp",
+  "img/ico/btn_matca.webp",
+  "img/ico/btn_fisa.webp",
+  "img/ico/sugestii_boala.webp",
+  "img/ico/sugestii_furtisag.webp",
+  "img/ico/sugestii_botci.webp",
+  "img/ico/sugestii_faramatca.webp",
+  "img/ico/sugestii_matcanoua.webp",
+  "img/ico/sugestii_plantrat.webp",
+  "img/ico/sugestii_hranire.webp",
+  "img/ico/sugestii_roire.webp",
+  "img/ico/sugestii_slab.webp",
+  "img/ico/sugestii_spatiu.webp",
+  "img/ico/sugestii_matcaveche.webp",
+  "img/ico/sugestii_roi.webp",
+  "img/ico/sugestii_cules.webp",
+  "img/ico/sugestii_dupacules.webp",
+  "img/ico/sugestii_pastoral.webp",
+  "img/ico/sugestii_vreme.webp",
+  "img/ico/sugestii_iernare.webp",
+  "img/ico/sugestii_totul_bine.webp",
+  "img/ico/curs_bio.webp",
+  "img/ico/curs_stu.webp",
+  "img/ico/curs_teh.webp",
+  "img/ico/curs_hra.webp",
+  "img/ico/curs_iar.webp",
+  "img/ico/curs_roi.webp",
+  "img/ico/curs_mat.webp",
+  "img/ico/curs_flo.webp",
+  "img/ico/curs_pro.webp",
+  "img/ico/curs_bol.webp",
+  "img/ico/curs_leg.webp",
+  "img/ico/hrana_sirop_1_1.webp",
+  "img/ico/hrana_sirop_2_1.webp",
+  "img/ico/hrana_candy.webp",
+  "img/ico/hrana_apifonda.webp",
+  "img/ico/hrana_inlocuitor.webp",
+  "img/ico/hrana_miere.webp",
+  "img/ico/hrana_altul.webp",
+  "img/ico/stupi_dadant10.webp",
+  "img/ico/stupi_dadant12.webp",
+  "img/ico/stupi_langstroth.webp",
+  "img/ico/stupi_alt_model.webp",
+  "img/ico/stupi_polistiren.webp",
+  "img/ico/stupi_plastic.webp",
+  "img/ico/stupi_nucleu.webp",
+  "img/ico/stupi_niciun_stup.webp",
+  "img/ico/stupi_cu_magazii.webp",
+  "img/ico/stare_puternic.webp",
+  "img/ico/stare_mediu.webp",
+  "img/ico/stare_slab.webp",
+  "img/ico/stare_sanatos.webp",
+  "img/ico/stare_bolnav.webp",
+  "img/ico/stare_iernare.webp",
+  "img/ico/stare_sub_hranire.webp",
+  "img/ico/stare_tratament.webp",
+  "img/ico/stare_offline.webp"
 ];
 
 self.addEventListener("install", function (e) {
@@ -122,7 +196,7 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // weather etc. → straight to the network
 
-  if (url.pathname.indexOf("/lib/") >= 0 || url.pathname.indexOf("/icons/") >= 0) {
+  if (url.pathname.indexOf("/lib/") >= 0 || url.pathname.indexOf("/icons/") >= 0 || url.pathname.indexOf("/img/") >= 0) {
     e.respondWith(caches.match(req).then(function (r) {
       return r || fetch(req).then(function (res) {
         var copy = res.clone();

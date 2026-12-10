@@ -11,6 +11,8 @@
 //   serie – {n, last} consecutive days with a finished session
 // Repetition: wrong → tomorrow (box 0); right → 3 days, 7, 30, 90, 180.
 // ═══════════════════════════════════════════════════════════════════
+// theme picture (drawn icon pack) or its emoji
+function csIco(k){return ico("curs_"+k,(CS_TEME[k]||[""])[0],"ic-in");}
 var CS_TEME={bio:["🐝","Biologia albinei"],stu:["📦","Stupi și unelte"],teh:["🛠️","Lucrări în stupină"],hra:["🍯","Hrănire"],iar:["❄️","Iernare"],roi:["🌀","Roire și înmulțire"],mat:["👑","Mătci"],flo:["🌼","Plante melifere și pastoral"],pro:["🫙","Produsele stupului"],bol:["🩺","Boli și dăunători"],leg:["📜","Legislație și igienă"]};
 var CS_INT=[1,3,7,30,90,180];
 var CS_NOI_MIN=5;   // new questions kept in every session, even with a backlog
@@ -123,7 +125,7 @@ function csAziHTML(){
   var pct=Math.round(100*z.i/z.q.length);
   var h='<div class="cs-top"><span>Întrebarea <b>'+(z.i+1)+'</b> din '+z.q.length+'</span><span>✓ '+z.ok+' · ✗ '+z.gr+'</span></div>'
     +'<div class="cs-bar"><i style="width:'+pct+'%"></i></div>'
-    +'<div class="c cs-card"><div class="cs-meta"><span class="bg gy">'+te[0]+' '+esc(te[1])+'</span>'+tag+'</div>'
+    +'<div class="c cs-card"><div class="cs-meta"><span class="bg gy">'+csIco(q[1])+' '+esc(te[1])+'</span>'+tag+'</div>'
     +'<div class="cs-q">'+esc(q[2])+'</div><div class="cs-opts">';
   _csCur.ord.forEach(function(oi,k){
     var cl="cs-o";if(done){if(oi===0)cl+=" ok";else if(k===a)cl+=" bad";else cl+=" off";}
@@ -161,7 +163,7 @@ function csProgHTML(){
   h+='<div class="c" style="margin-bottom:12px;"><div class="ct">Pe capitole</div>';
   Object.keys(CS_TEME).forEach(function(k){
     var x=st.teme[k];if(!x)return;
-    h+='<div class="cs-th"><div class="cs-thh"><span>'+CS_TEME[k][0]+' '+esc(CS_TEME[k][1])+'</span><span>'+x.stiute+' știute · '+x.vazute+' văzute · '+x.n+'</span></div>'
+    h+='<div class="cs-th"><div class="cs-thh"><span>'+csIco(k)+' '+esc(CS_TEME[k][1])+'</span><span>'+x.stiute+' știute · '+x.vazute+' văzute · '+x.n+'</span></div>'
       +'<div class="cs-bar two"><i style="width:'+Math.round(100*x.vazute/x.n)+'%"></i><u style="width:'+Math.round(100*x.stiute/x.n)+'%"></u></div></div>';
   });
   h+='</div>';
@@ -185,7 +187,7 @@ function csTotHTML(){
   var c=BM.curs.setari(),n={};BM.curs.intrebari().forEach(function(q){n[q[1]]=(n[q[1]]||0)+1;});
   var ks=Object.keys(CS_TEME).filter(function(k){return n[k];});
   if(!_csTema||!n[_csTema])_csTema=ks[0];
-  var h='<div class="kb-chips" style="margin-bottom:10px;">'+ks.map(function(k){return'<button class="tv-tab'+(k===_csTema?" on":"")+'" onclick="csTema(\''+k+'\')">'+CS_TEME[k][0]+' '+esc(CS_TEME[k][1])+' · '+n[k]+'</button>';}).join("")+'</div>'
+  var h='<div class="kb-chips" style="margin-bottom:10px;">'+ks.map(function(k){return'<button class="tv-tab'+(k===_csTema?" on":"")+'" onclick="csTema(\''+k+'\')">'+csIco(k)+' '+esc(CS_TEME[k][1])+' · '+n[k]+'</button>';}).join("")+'</div>'
     +'<p class="hv-ts" style="margin:0 0 8px;">Apasă pe o întrebare ca să vezi răspunsul și explicația.</p><div class="td-list">';
   BM.curs.intrebari().forEach(function(q){
     if(q[1]!==_csTema)return;var s=c.st[q[0]];
@@ -196,7 +198,7 @@ function csTotHTML(){
 window.csTema=function(k){_csTema=k;renderCurs();};
 window.csShow=function(id){
   var q=BM.curs.intrebare(id);if(!q)return;var c=BM.curs.setari(),r=q[6]&&BM.carti&&BM.carti.regula(q[6]);
-  openM('<div class="mt">'+(CS_TEME[q[1]]||[""])[0]+' '+esc(q[2])+'</div>'
+  openM('<div class="mt">'+csIco(q[1])+' '+esc(q[2])+'</div>'
     +'<div class="cs-exp ok"><div class="cs-ver">✓ '+esc(q[3][0])+'</div><div>'+esc(q[4])+'</div><div class="cs-src">'+csSrc(q)+'</div></div>'
     +'<div class="br" style="margin-top:12px;">'+(r?'<button class="btn gh" onclick="closeM(function(){kbM(\''+q[6]+'\');})">📖 Sfatul întreg</button>':'')
     +'<button class="btn gh" onclick="BM.curs.semn(\''+id+'\');closeM();renderCurs()">'+(c.flag[id]?"Scoate semnul ⚑":"⚑ Mi se pare greșit")+'</button><button class="btn" onclick="closeM()">Închide</button></div>');

@@ -339,7 +339,7 @@ function kbRezHTML(x){
 }
 function kbSitHTML(s){
   var more=_kbMore[s.id],list=more?s.sfaturi.concat(s.rest):s.sfaturi;
-  return'<div class="c kb-sit u'+s.urg+'"><div class="kb-sh"><span class="kb-si">'+s.ico+'</span><div><b>'+esc(s.t)+'</b><span>'+esc(s.de)+'</span></div></div>'
+  return'<div class="c kb-sit u'+s.urg+'"><div class="kb-sh"><span class="kb-si">'+ico("sugestii_"+s.id,s.ico,"ic-si")+'</span><div><b>'+esc(s.t)+'</b><span>'+esc(s.de)+'</span></div></div>'
     +(s.rez?kbRezHTML(s.rez):'')
     +(s.rez&&!list.length?'':list.length?'<div class="td-list">'+list.map(kbRow).join("")+'</div>':'<p class="hv-ts" style="margin:0;">Cărțile nu au un sfat anume pentru asta în luna aceasta.</p>')
     +(s.rest.length?'<button class="btn gh sm kb-more" onclick="_kbMore[\''+s.id+'\']=!_kbMore[\''+s.id+'\'];render()">'+(more?"Mai puține":"Mai multe despre asta ("+s.rest.length+")")+'</button>':'')
@@ -348,7 +348,7 @@ function kbSitHTML(s){
 function kbHiveHTML(x,stupina){
   if(!x.sfaturi.length&&!x.situatii.length)return"";
   return'<div class="c kb-sit"><div class="kb-sh"><span class="kb-si">'+(stupina?"🏡":"🐝")+'</span><div><b>'+esc(stupina?"Toată stupina":x.nume)+'</b>'
-    +'<span class="kb-chips">'+x.situatii.map(function(s){return'<i>'+s.ico+" "+esc(s.t)+'</i>';}).join("")+'</span></div></div>'
+    +'<span class="kb-chips">'+x.situatii.map(function(s){return'<i>'+ico("sugestii_"+s.id,s.ico,"ic-in")+" "+esc(s.t)+'</i>';}).join("")+'</span></div></div>'
     +(x.sfaturi.length?'<div class="td-list">'+x.sfaturi.map(kbRow).join("")+'</div>':'<p class="hv-ts" style="margin:0;">Niciun sfat anume azi.</p>')+'</div>';
 }
 function kbLibraryHTML(){
@@ -370,7 +370,7 @@ function kbLibHTML(l){
 window.kbLibDraw=function(){var el=document.getElementById("kbLib");if(el)el.innerHTML=kbLibHTML(BM.carti.reguli({tema:_kbTema||null,text:_kbQ||null}));};
 
 function renderSugestii(){
-  var head='<h2 style="margin-bottom:12px;"><i class="fas fa-book-open" style="color:var(--gold)"></i> Sugestii</h2>';
+  var head='<h2 style="margin-bottom:12px;">'+icoPg("sugestii","fa-book-open","ic-h2")+' Sugestii</h2>';
   if(!BM.stupi.randuri().length&&_kbTab!=="lib"){_kbTab="lib";}
   var a=_kbA=BM.sugestii.azi(),nS=a.situatii.length,nH=a.peStupi.filter(function(x){return x.sfaturi.length;}).length;
   var tab=function(id,l,n){return'<button class="tv-tab'+(_kbTab===id?" on":"")+'" onclick="_kbTab=\''+id+'\';render()">'+l+(n!=null?' <span class="bg gy">'+n+'</span>':'')+'</button>';};

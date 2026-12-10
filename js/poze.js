@@ -1,0 +1,268 @@
+// BeeManager Pro — poze.js
+// ═══════════════════════════════════════════════════════════════════
+// 🖼️ THE PICTURE DATABASE — the only place that knows about the app's pictures.
+// ───────────────────────────────────────────────────────────────────
+//  1. POZE      – the catalog: every picture the app has, ONE file each, all in img/ico/ (id → what it shows).
+//                 File = POZE_DIR + id + ".webp". Nothing else in the app names a picture file.
+//  2. POZE_LOC  – the places where a picture is shown (place → [group, label, default picture]).
+//                 The same picture can serve many places; there are never copies of a file.
+//  Only the developer changes pictures, here in this file — the user of the app has no control over them
+//  (no setting, no upload): what is in POZE and POZE_LOC is what everybody sees.
+//
+//  To add a picture: put <id>.webp in img/ico/, add one line to POZE and its path to service-worker.js (FILES).
+//  To use it somewhere / move a place to another picture: change the third value of that place in POZE_LOC.
+//  Check before a release: /home/claude/poze/verifica.py (folder ⇄ POZE ⇄ service worker ⇄ POZE_LOC).
+//
+//  API (BM.poze, read-only): catalog() · locuri() · pt(place) · src(id) · are(place) · folosita(id)
+//  Rendering: ico(place, fallbackHTML, cssClass) → <img> or the fallback (no picture for that place).
+//  POZE_ON=false turns every picture off: the app looks as before them (emoji + Font Awesome icons).
+// ═══════════════════════════════════════════════════════════════════
+var POZE_ON=true;
+var POZE_DIR="img/ico/";
+var POZE={
+  "meniu_stupi":"Stup cu acoperiș în două ape",
+  "meniu_scan":"Cod QR în cadru de scanare",
+  "meniu_cules":"Borcan cu miere",
+  "meniu_hranire":"Hrănitor cu picătură",
+  "meniu_tratamente":"Bandă de tratament între rame",
+  "meniu_sugestii":"Carte deschisă cu albină",
+  "meniu_curs":"Tocă de absolvent",
+  "meniu_pastorare":"Camion cu stupi",
+  "meniu_calendar":"Calendar cu floare",
+  "meniu_genealogie":"Trei hexagoane cu coroane",
+  "meniu_setari":"Trei cursoare",
+  "meniu_roiuri":"Ladă de nucleu",
+  "btn_inspectie":"Lupă pe fagure",
+  "btn_voce":"Microfon cu albină",
+  "btn_varroa":"Acarian varroa",
+  "btn_plan_anual":"Inel cu lunile anului",
+  "btn_matca":"Matcă cu coroană",
+  "btn_fisa":"Fișă cu stup",
+  "sugestii_boala":"Fagure cu cruce",
+  "sugestii_furtisag":"Două albine care se bat",
+  "sugestii_botci":"Botcă pe fagure",
+  "sugestii_faramatca":"Coroană tăiată pe fagure",
+  "sugestii_matcanoua":"Colivie cu coroană",
+  "sugestii_plantrat":"Calendar cu bandă de tratament",
+  "sugestii_hranire":"Borcan răsturnat pe stup",
+  "sugestii_roire":"Ciorchine de albine pe creangă",
+  "sugestii_slab":"Stup cu săgeată în jos",
+  "sugestii_spatiu":"Coșniță plină de albine",
+  "sugestii_matcaveche":"Matcă cu clepsidră",
+  "sugestii_roi":"Stup mic cu albină care intră",
+  "sugestii_cules":"Stup înalt cu picătură de miere",
+  "sugestii_dupacules":"Fagure cu cuțit de descăpăcit",
+  "sugestii_pastoral":"Remorcă cu stupi și floarea-soarelui",
+  "sugestii_vreme":"Soare, nor și stup",
+  "sugestii_iernare":"Stup cu zăpadă și fulg",
+  "sugestii_totul_bine":"Stup cu bifă",
+  "curs_bio":"Albină lucrătoare",
+  "curs_stu":"Afumător și daltă",
+  "curs_teh":"Mâini care scot o ramă",
+  "curs_hra":"Sac de zahăr și picătură",
+  "curs_iar":"Ghem de albine cu fulg",
+  "curs_roi":"Albine care ies din stup",
+  "curs_mat":"Matcă din față, cu coroană",
+  "curs_flo":"Floare de tei cu albină și camion",
+  "curs_pro":"Borcan, fagure și ceară",
+  "curs_bol":"Varroa sub lupă",
+  "curs_leg":"Pergament cu sigiliu",
+  "hrana_sirop_1_1":"Borcan cu sirop deschis",
+  "hrana_sirop_2_1":"Borcan cu sirop închis",
+  "hrana_candy":"Turtă albă de zahăr",
+  "hrana_apifonda":"Turtă în ambalaj",
+  "hrana_inlocuitor":"Turtă cu polen",
+  "hrana_miere":"Fagure care curge",
+  "hrana_altul":"Cutie cu semnul întrebării",
+  "stupi_dadant10":"Stup cu un corp",
+  "stupi_dadant12":"Stup cu un corp lat",
+  "stupi_langstroth":"Stup cu trei corpuri",
+  "stupi_alt_model":"Stup orizontal pe picioare",
+  "stupi_polistiren":"Stup cu două corpuri rotunjite",
+  "stupi_plastic":"Stup cu două corpuri striate",
+  "stupi_nucleu":"Nucleu cu urdiniș rotund",
+  "stupi_niciun_stup":"Suport gol cu plus",
+  "stupi_cu_magazii":"Stup cu trei caturi",
+  "stare_puternic":"Braț puternic",
+  "stare_mediu":"Fulger în hexagon",
+  "stare_slab":"Albină mică",
+  "stare_sanatos":"Inimă cu albină",
+  "stare_bolnav":"Inimă cu cruce",
+  "stare_iernare":"Fulg în hexagon",
+  "stare_sub_hranire":"Cub de zahăr cu picătură",
+  "stare_tratament":"Flacon de medicament",
+  "stare_offline":"Nor tăiat",
+  "gen_nod":"Hexagon cu coroană"
+};
+var POZE_LOC={
+  "meniu_stupi":["Meniu și titluri de pagini","Stupi","meniu_stupi"],
+  "meniu_scan":["Meniu și titluri de pagini","Scanează QR","meniu_scan"],
+  "meniu_cules":["Meniu și titluri de pagini","Cules","meniu_cules"],
+  "meniu_hranire":["Meniu și titluri de pagini","Hrănire","meniu_hranire"],
+  "meniu_tratamente":["Meniu și titluri de pagini","Tratamente","meniu_tratamente"],
+  "meniu_sugestii":["Meniu și titluri de pagini","Sugestii","meniu_sugestii"],
+  "meniu_curs":["Meniu și titluri de pagini","Curs","meniu_curs"],
+  "meniu_pastorare":["Meniu și titluri de pagini","Pastorare","meniu_pastorare"],
+  "meniu_calendar":["Meniu și titluri de pagini","Calendar","meniu_calendar"],
+  "meniu_genealogie":["Meniu și titluri de pagini","Genealogie","meniu_genealogie"],
+  "meniu_setari":["Meniu și titluri de pagini","Setări","meniu_setari"],
+  "meniu_roiuri":["Meniu și titluri de pagini","Tabul „Roiuri”","meniu_roiuri"],
+  "stupi_dadant10":["Cardul stupului","Model Dadant 10 rame","stupi_dadant10"],
+  "stupi_dadant12":["Cardul stupului","Model Dadant 12 rame","stupi_dadant12"],
+  "stupi_langstroth":["Cardul stupului","Model Langstroth","stupi_langstroth"],
+  "stupi_alt_model":["Cardul stupului","Alt model","stupi_alt_model"],
+  "stupi_polistiren":["Cardul stupului","Material polistiren","stupi_polistiren"],
+  "stupi_plastic":["Cardul stupului","Material plastic","stupi_plastic"],
+  "card_cu_magazii":["Cardul stupului","Stup care are magazii","stupi_cu_magazii"],
+  "card_iernare":["Cardul stupului","Stup în iernare","sugestii_iernare"],
+  "stupi_nucleu":["Cardul stupului","Roi / nucleu","stupi_nucleu"],
+  "stupi_niciun_stup":["Cardul stupului","Pagina goală „Niciun stup”","stupi_niciun_stup"],
+  "btn_matca":["Cardul stupului","Rândul mătcii","btn_matca"],
+  "btn_inspectie":["Cardul stupului","Butonul „Inspecție nouă”","btn_inspectie"],
+  "btn_voce":["Cardul stupului","Butonul de voce","btn_voce"],
+  "stare_puternic":["Stări","Puternic","stare_puternic"],
+  "stare_mediu":["Stări","Mediu","stare_mediu"],
+  "stare_slab":["Stări","Slab","stare_slab"],
+  "stare_sub_hranire":["Stări","Sub hrănire","stare_sub_hranire"],
+  "stare_iernare":["Stări","În iernare","stare_iernare"],
+  "btn_plan_anual":["Tratamente","Tabul „Plan anual”","btn_plan_anual"],
+  "sugestii_boala":["Sugestii","Semne de boală","sugestii_boala"],
+  "sugestii_furtisag":["Sugestii","Furtișag","sugestii_furtisag"],
+  "sugestii_botci":["Sugestii","Botci în stup","sugestii_botci"],
+  "sugestii_faramatca":["Sugestii","Fără matcă și fără ouă","sugestii_faramatca"],
+  "sugestii_matcanoua":["Sugestii","Matcă nouă în așteptare","sugestii_matcanoua"],
+  "sugestii_plantrat":["Sugestii","Tratament recomandat","sugestii_plantrat"],
+  "sugestii_hranire":["Sugestii","Hrănire","sugestii_hranire"],
+  "sugestii_roire":["Sugestii","Risc de roire","sugestii_roire"],
+  "sugestii_slab":["Sugestii","Familie slabă","sugestii_slab"],
+  "sugestii_spatiu":["Sugestii","Stup plin","sugestii_spatiu"],
+  "sugestii_matcaveche":["Sugestii","Matcă de 2 ani sau mai mult","sugestii_matcaveche"],
+  "sugestii_roi":["Sugestii","Roiuri în stupină","sugestii_roi"],
+  "sugestii_cules":["Sugestii","Cules în curs","sugestii_cules"],
+  "sugestii_dupacules":["Sugestii","Imediat după cules","sugestii_dupacules"],
+  "sugestii_pastoral":["Sugestii","Pastorală","sugestii_pastoral"],
+  "sugestii_vreme":["Sugestii","Vremea săptămânii","sugestii_vreme"],
+  "sugestii_iernare":["Sugestii","Stupi în iernare","sugestii_iernare"],
+  "curs_bio":["Curs","Biologia albinei","curs_bio"],
+  "curs_stu":["Curs","Stupi și unelte","curs_stu"],
+  "curs_teh":["Curs","Lucrări în stupină","curs_teh"],
+  "curs_hra":["Curs","Hrănire","curs_hra"],
+  "curs_iar":["Curs","Iernare","curs_iar"],
+  "curs_roi":["Curs","Roire și înmulțire","curs_roi"],
+  "curs_mat":["Curs","Mătci","curs_mat"],
+  "curs_flo":["Curs","Plante melifere și pastoral","curs_flo"],
+  "curs_pro":["Curs","Produsele stupului","curs_pro"],
+  "curs_bol":["Curs","Boli și dăunători","curs_bol"],
+  "curs_leg":["Curs","Legislație și igienă","curs_leg"],
+  "hrana_sirop_1_1":["Hrănire","Sirop 1:1","hrana_sirop_1_1"],
+  "hrana_sirop_2_1":["Hrănire","Sirop 2:1","hrana_sirop_2_1"],
+  "hrana_candy":["Hrănire","Candy / turte de zahăr","hrana_candy"],
+  "hrana_apifonda":["Hrănire","Apifonda / fondant","hrana_apifonda"],
+  "hrana_inlocuitor":["Hrănire","Înlocuitor de polen","hrana_inlocuitor"],
+  "hrana_miere":["Hrănire","Miere","hrana_miere"],
+  "hrana_altul":["Hrănire","Alt tip","hrana_altul"],
+  "gen_nod":["Genealogie","Căsuța unei mătci în arbore","gen_nod"],
+  "emoji:🏠":["În locul emoji-urilor, în toată aplicația","🏠  stup","meniu_stupi"],
+  "emoji:🐝":["În locul emoji-urilor, în toată aplicația","🐝  albină","curs_bio"],
+  "emoji:🍯":["În locul emoji-urilor, în toată aplicația","🍯  miere","meniu_cules"],
+  "emoji:📅":["În locul emoji-urilor, în toată aplicația","📅  calendar","meniu_calendar"],
+  "emoji:🗓":["În locul emoji-urilor, în toată aplicația","🗓  calendar (plan)","meniu_calendar"],
+  "emoji:👑":["În locul emoji-urilor, în toată aplicația","👑  matcă","btn_matca"],
+  "emoji:📦":["În locul emoji-urilor, în toată aplicația","📦  magazie / cutie","stupi_cu_magazii"],
+  "emoji:🕷":["În locul emoji-urilor, în toată aplicația","🕷  varroa","btn_varroa"],
+  "emoji:❄":["În locul emoji-urilor, în toată aplicația","❄  iarnă","stare_iernare"],
+  "emoji:💊":["În locul emoji-urilor, în toată aplicația","💊  tratament","stare_tratament"],
+  "emoji:🍬":["În locul emoji-urilor, în toată aplicația","🍬  hrănire","stare_sub_hranire"],
+  "emoji:🚚":["În locul emoji-urilor, în toată aplicația","🚚  pastoral","meniu_pastorare"],
+  "emoji:🎙":["În locul emoji-urilor, în toată aplicația","🎙  voce","btn_voce"],
+  "emoji:🎤":["În locul emoji-urilor, în toată aplicația","🎤  microfon","btn_voce"],
+  "emoji:🩺":["În locul emoji-urilor, în toată aplicația","🩺  boală","stare_bolnav"],
+  "emoji:📋":["În locul emoji-urilor, în toată aplicația","📋  fișă / listă","btn_fisa"],
+  "emoji:🔍":["În locul emoji-urilor, în toată aplicația","🔍  inspecție","btn_inspectie"],
+  "emoji:🔎":["În locul emoji-urilor, în toată aplicația","🔎  căutare","btn_inspectie"],
+  "emoji:📖":["În locul emoji-urilor, în toată aplicația","📖  carte","meniu_sugestii"],
+  "emoji:📚":["În locul emoji-urilor, în toată aplicația","📚  cărți","meniu_sugestii"],
+  "emoji:🎓":["În locul emoji-urilor, în toată aplicația","🎓  curs","meniu_curs"],
+  "emoji:⚡":["În locul emoji-urilor, în toată aplicația","⚡  mediu","stare_mediu"],
+  "emoji:💪":["În locul emoji-urilor, în toată aplicația","💪  puternic","stare_puternic"],
+  "emoji:📴":["În locul emoji-urilor, în toată aplicația","📴  fără semnal","stare_offline"],
+  "emoji:🧬":["În locul emoji-urilor, în toată aplicația","🧬  linie genetică","meniu_genealogie"],
+  "emoji:⚔":["În locul emoji-urilor, în toată aplicația","⚔  furtișag","sugestii_furtisag"],
+  "emoji:🐣":["În locul emoji-urilor, în toată aplicația","🐣  roi","sugestii_roi"],
+  "emoji:🔬":["În locul emoji-urilor, în toată aplicația","🔬  analiză","curs_bol"],
+  "emoji:📜":["În locul emoji-urilor, în toată aplicația","📜  istoric / document","curs_leg"],
+  "emoji:🌀":["În locul emoji-urilor, în toată aplicația","🌀  roire","curs_roi"],
+  "emoji:🛠":["În locul emoji-urilor, în toată aplicația","🛠  lucrări","curs_teh"],
+  "emoji:🫙":["În locul emoji-urilor, în toată aplicația","🫙  produse","curs_pro"],
+  "emoji:🧺":["În locul emoji-urilor, în toată aplicația","🧺  după cules","sugestii_dupacules"],
+  "emoji:📉":["În locul emoji-urilor, în toată aplicația","📉  scădere","sugestii_slab"],
+  "emoji:👵":["În locul emoji-urilor, în toată aplicația","👵  matcă veche","sugestii_matcaveche"],
+  "emoji:🦠":["În locul emoji-urilor, în toată aplicația","🦠  microb","curs_bol"]
+};
+
+var POZEDB=(function(){
+  function pt(loc){var d=POZE_LOC[loc];return d&&POZE[d[2]]?d[2]:(POZE[loc]?loc:"");}
+  function src(id){return POZE[id]?POZE_DIR+id+".webp":"";}
+  return{
+    catalog:function(){return Object.keys(POZE).map(function(id){return{id:id,n:POZE[id]};});},
+    locuri:function(){return Object.keys(POZE_LOC).map(function(k){var x=POZE_LOC[k];return{loc:k,grup:x[0],nume:x[1],poza:x[2]};});},
+    pt:pt,src:src,are:function(loc){return !!pt(loc);},nume:function(id){return POZE[id]||id;},
+    folosita:function(id){return Object.keys(POZE_LOC).filter(function(k){return pt(k)===id;});}
+  };
+})();
+if(typeof BM==="object")BM.poze=POZEDB;
+
+// ── rendering ──
+function icoOn(){return POZE_ON;}
+function ico(loc,fallback,cls){
+  if(!icoOn())return fallback||"";
+  var id=POZEDB.pt(loc);if(!id)return fallback||"";
+  return'<img class="ic'+(cls?" "+cls:"")+'" src="'+POZEDB.src(id)+'" alt="" draggable="false">';
+}
+// page id (nav.js) → menu place
+var ICO_PG={hives:"stupi",treatments:"tratamente",settings:"setari"};
+function icoPg(id,fa,cls){return ico("meniu_"+(ICO_PG[id]||id),'<i class="fas '+fa+'"'+(cls==="ic-h2"?' style="color:var(--gold)"':'')+'></i>',cls||"ic-nav");}
+// hive model + material → place
+function icoStup(h){var m=String(h&&h.mat||"").toLowerCase(),d=String(h&&h.mod||"").toLowerCase();
+  return "stupi_"+(m.indexOf("polistiren")>=0||m.indexOf("polystyrene")>=0?"polistiren":m.indexOf("plastic")>=0?"plastic":d.indexOf("12")>=0&&d.indexOf("dadant")>=0?"dadant12":d.indexOf("dadant")>=0?"dadant10":d.indexOf("langstroth")>=0?"langstroth":"alt_model");}
+
+// ── Emoji → picture, everywhere ──
+// The pages are HTML strings full of emoji. The emoji that have a place "emoji:<x>" in POZE_LOC are swapped in the
+// page itself: icoSwap() walks the TEXT nodes (never attributes, <option>, <textarea>, inputs, SVG) and puts an
+// <img class="ic ic-e" alt="emoji"> in their place; a MutationObserver does the same for everything rendered later.
+// POZE_ON=false → nothing is swapped.
+var ICO_EMO=(function(){var o={};Object.keys(POZE_LOC).forEach(function(k){if(k.indexOf("emoji:")===0)o[k.slice(6)]=k;});return o;})();
+var ICO_RX=new RegExp("("+Object.keys(ICO_EMO).join("|")+")\\uFE0F?","g"),ICO_SKIP={OPTION:1,SELECT:1,TEXTAREA:1,SCRIPT:1,STYLE:1,TITLE:1,INPUT:1,CANVAS:1},_icoObs=null,_icoBusy=false;
+function icoSwapText(n){
+  var p=n.parentNode;if(!p||ICO_SKIP[p.nodeName]||(p.namespaceURI&&p.namespaceURI.indexOf("svg")>=0)||(p.closest&&p.closest("[data-noico]")))return;
+  var tx=n.nodeValue;ICO_RX.lastIndex=0;if(!ICO_RX.test(tx))return;ICO_RX.lastIndex=0;
+  var fr=document.createDocumentFragment(),last=0,m;
+  while((m=ICO_RX.exec(tx))){
+    if(m.index>last)fr.appendChild(document.createTextNode(tx.slice(last,m.index)));
+    var im=document.createElement("img");im.className="ic ic-e";im.alt=m[0];im.draggable=false;im.src=POZEDB.src(POZEDB.pt(ICO_EMO[m[1]]));fr.appendChild(im);
+    last=m.index+m[0].length;
+  }
+  if(last<tx.length)fr.appendChild(document.createTextNode(tx.slice(last)));
+  p.replaceChild(fr,n);
+}
+function icoSwap(root){
+  if(!root||!icoOn())return;
+  if(root.nodeType===3){icoSwapText(root);return;}
+  if(root.nodeType!==1||ICO_SKIP[root.nodeName])return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),a=[],x;
+  while((x=w.nextNode()))if(x.nodeValue&&x.nodeValue.length>1)a.push(x);
+  _icoBusy=true;try{a.forEach(icoSwapText);}finally{_icoBusy=false;}
+}
+function icoRestore(){[].slice.call(document.querySelectorAll("img.ic-e")).forEach(function(im){im.parentNode.replaceChild(document.createTextNode(im.alt),im);});}
+// called once the page is built (nav.js: buildNav)
+function icoStart(){
+  if(D&&D.settings&&(D.settings.poze||D.settings.icoPack!==undefined)){delete D.settings.poze;delete D.settings.icoPack;save(false);}   // settings of the trial versions v86–v89
+  if(!_icoObs&&typeof MutationObserver!=="undefined"){
+    _icoObs=new MutationObserver(function(ms){
+      if(_icoBusy||!icoOn())return;
+      for(var i=0;i<ms.length;i++){var ad=ms[i].addedNodes;for(var j=0;j<ad.length;j++)icoSwap(ad[j]);if(ms[i].type==="characterData")icoSwap(ms[i].target);}
+    });
+    _icoObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(icoOn())icoSwap(document.body);else icoRestore();
+}

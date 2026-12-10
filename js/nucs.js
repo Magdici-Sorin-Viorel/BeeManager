@@ -249,6 +249,7 @@ function genArchiveStub(h){
 function nucIconHTML(h){
   var max=(h.nuc&&h.nuc.max)||6,b=Math.min(max,parseInt(h.fB)||0),f=Math.min(max-b,parseInt(h.fH)||0),fr="";
   for(var i=0;i<max;i++)fr+='<i class="'+(i<b?"b":i<b+f?"f":"e")+'"></i>';
+  if(icoOn()&&POZEDB.are("stupi_nucleu"))return'<div class="nuc-ico pic" title="'+(b+f)+' / '+max+'">'+ico(typeof hvWinterState==="function"&&hvWinterState(h)?"card_iernare":"stupi_nucleu","","ic-hv")+'<span class="hv-ico-n">'+(b+f)+' / '+max+'</span></div>';
   return'<div class="nuc-ico" title="'+(b+f)+' / '+max+'"><i class="lid"></i><div class="box">'+fr+'</div></div>';
 }
 function nucCardHTML(h){
@@ -305,7 +306,7 @@ function genScoreCls(s){return s==null?"na":s>=75?"hi":s>=50?"mid":"lo";}
 function genScoreBadge(s){return'<span class="gs-b '+genScoreCls(s)+'">⭐ '+(s==null?"—":s)+'</span>';}
 // Line chart: queen generations in columns
 function genChartSVG(l,M){
-  var W=58,H=38,GX=12,GY=7,TOP=20,rows=0,maxD=0,pos={};
+  var PIC=icoOn()&&POZEDB.src(POZEDB.pt("gen_nod")),W=PIC?84:58,H=38,GX=12,GY=7,TOP=20,rows=0,maxD=0,pos={},TX=PIC?34+(W-34)/2:W/2;   // drawn icon pack: a crowned honeycomb cell in each queen's box
   (function lay(n,d){maxD=Math.max(maxD,d);var ch=M.kids[n.id]||[];
     if(!ch.length){pos[n.id]={d:d,y:rows++};return pos[n.id].y;}
     var ys=ch.map(function(c){return lay(c,d+1);});pos[n.id]={d:d,y:(ys[0]+ys[ys.length-1])/2};return pos[n.id].y;})(l.r,0);
@@ -325,8 +326,9 @@ function genChartSVG(l,M){
     var l2=off?(n.h.closed.reason==="unit"?"🔗":"✕"):n.pseudo?"🐝":"⭐"+(sc==null?"—":sc)+tr;
     s+='<g class="gen-nd '+cls+(stop?" stop":"")+'" onclick="genCard(\''+n.id+'\')" transform="translate('+X(n.id)+','+Y(n.id)+')">'
       +'<rect width="'+W+'" height="'+H+'" rx="8" style="stroke:'+(stop?"var(--danger)":l.color)+';fill:'+(off?"rgba(128,128,128,.12)":old?l.color+"14":l.color+"33")+'"/>'
-      +'<text x="'+(W/2)+'" y="15" text-anchor="middle" class="gen-t1">'+esc(genShort(n.h))+(q&&q.lineStop?" ⛔":"")+'</text>'
-      +'<text x="'+(W/2)+'" y="30" text-anchor="middle" class="gen-t3 '+(n.pseudo||off?"":genScoreCls(sc))+(tr===" ▼"?" dn":tr===" ▲"?" up":"")+'">'+esc(l2)+'</text></g>';
+      +(PIC?'<image href="'+PIC+'" x="4" y="4" width="30" height="30"'+(off?' opacity=".35"':old?' opacity=".6"':'')+'/>':'')
+      +'<text x="'+TX+'" y="15" text-anchor="middle" class="gen-t1">'+esc(genShort(n.h))+(q&&q.lineStop?" ⛔":"")+'</text>'
+      +'<text x="'+TX+'" y="30" text-anchor="middle" class="gen-t3 '+(n.pseudo||off?"":genScoreCls(sc))+(tr===" ▼"?" dn":tr===" ▲"?" up":"")+'">'+esc(l2)+'</text></g>';
   });
   return s+'</svg>';
 }
@@ -339,7 +341,7 @@ function genLineCardHTML(l,M){
 }
 function renderGenealogy(){
   if(!BM.regine.randuri().length&&!genAll().some(function(h){return h.nuc;})){   // empty app: nothing to show yet
-    setP('<div class="hv-top"><h2><i class="fas fa-sitemap" style="color:var(--gold)"></i> '+L2("Genealogie","Genealogy")+'</h2></div>'
+    setP('<div class="hv-top"><h2>'+icoPg("genealogie","fa-sitemap","ic-h2")+' '+L2("Genealogie","Genealogy")+'</h2></div>'
       +'<div class="al ali">🌳 '+L2("Genealogia apare după ce adaugi stupi cu regina lor (în ✏️ Editează → Regina) sau faci primul roi.","The genealogy appears once you add hives with their queen (✏️ Edit → Queen) or make your first nuc.")+'</div>');
     return;
   }
@@ -400,7 +402,7 @@ function renderGenealogy(){
         +'<button class="gen-help-b" onclick="_genHelp=!_genHelp;renderGenealogy()">ℹ️ Cum se calculează nota '+(_genHelp?'▲':'▼')+'</button>'+(_genHelp?GEN_INFO_HTML():'')
     :_genTab==="lines"?'<div class="hv-ts" style="margin:0 2px 8px;">Apasă pe o linie ca să-i vezi arborele.</div>'+linesH
     :chips+help+lines.map(function(l){return genLineCardHTML(l,M);}).join(""));
-  setP('<div class="hv-top"><h2><i class="fas fa-sitemap" style="color:var(--gold)"></i> '+L2("Genealogie","Genealogy")+'</h2>'
+  setP('<div class="hv-top"><h2>'+icoPg("genealogie","fa-sitemap","ic-h2")+' '+L2("Genealogie","Genealogy")+'</h2>'
     +'<button class="btn" onclick="nucM()">🐝 Roi nou</button></div>'
     +'<div class="tv-tabs">'+tab("tree","🌳 Arbore",null)+tab("rank","🏆 Clasament",null)+tab("lines","🧬 Linii",M.lines.length)+'</div>'
     +body);

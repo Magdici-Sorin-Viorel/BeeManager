@@ -6,7 +6,7 @@ var _cu={tab:"list",cules:null,rows:[],exId:null,from:[]};
 function renderCules(){
   var tab=function(id,l,n){return'<button class="tv-tab'+(_cu.tab===id?" on":"")+'" onclick="_cu.tab=\''+id+'\';renderCules()">'+l+(n!=null?' <span class="bg gy">'+n+'</span>':'')+'</button>';};
   var list=BM.cules.lista();
-  setP('<div class="hv-top"><h2><i class="fas fa-droplet" style="color:var(--gold)"></i> Cules</h2><button class="btn sm" onclick="cuM()">➕ Extracție</button></div>'
+  setP('<div class="hv-top"><h2>'+icoPg("cules","fa-droplet","ic-h2")+' Cules</h2><button class="btn sm" onclick="cuM()">➕ Extracție</button></div>'
     +'<div class="tv-tabs">'+tab("list","🍯 Extracții",list.length)+tab("prog","🔮 Prognoză")+tab("years","📈 Pe ani")+'</div>'
     +(_cu.tab==="list"?cuListHTML(list):_cu.tab==="prog"?cuProgHTML():cuYearsHTML()));
 }

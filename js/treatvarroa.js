@@ -28,7 +28,7 @@ function trStatus(tr){
 
 function tvTabsHTML(){
   var nDone=BM.tratamente.randuri().filter(function(x){return trStatus(x)==="done";}).length;
-  var tabs=[["treat","💊 "+L2("În curs & planificate","Active & planned")],["plan","📅 "+L2("Plan anual","Yearly plan")],["archive","✅ "+L2("Încheiate · eficiență","Finished · efficacy")+(nDone?' <span class="bg gy">'+nDone+'</span>':'')]];
+  var tabs=[["treat","💊 "+L2("În curs & planificate","Active & planned")],["plan",ico("btn_plan_anual","📅","ic-in")+" "+L2("Plan anual","Yearly plan")],["archive","✅ "+L2("Încheiate · eficiență","Finished · efficacy")+(nDone?' <span class="bg gy">'+nDone+'</span>':'')]];
   return'<div class="tv-tabs">'+tabs.map(function(x){
     return'<button class="tv-tab'+(_trTab===x[0]?" on":"")+'" onclick="tvTab(\''+x[0]+'\')">'+x[1]+'</button>';
   }).join("")+'</div>';
@@ -36,7 +36,7 @@ function tvTabsHTML(){
 window.tvTab=function(tab){_trTab=tab;renderTreatments();};
 
 function renderTreatments(){
-  var head='<div class="hv-top"><h2><i class="fas fa-syringe" style="color:var(--gold)"></i> '+L2("Tratamente","Treatments")+'</h2>'
+  var head='<div class="hv-top"><h2>'+icoPg("treatments","fa-syringe","ic-h2")+' '+L2("Tratamente","Treatments")+'</h2>'
     +'<div class="tv-hbtn"><button class="btn sm" onclick="treatM()">+ '+L2("Tratament","Treatment")+'</button></div></div>';
   if(_trTab!=="archive"&&_trTab!=="plan")_trTab="treat";
   var body=_trTab==="archive"?tvArchiveHTML():_trTab==="plan"?ptPlanHTML():tvTreatListHTML();

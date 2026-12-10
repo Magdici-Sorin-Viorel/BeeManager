@@ -201,6 +201,7 @@ function strCalc(b,food,bees,date){
   if(m>=10||m===1)return f>=7?"puternic":f>=5?"mediu":"slab";
   return f>=6?"puternic":f>=4?"mediu":"slab";
 }
+// 🖼️ Pictures (icons): catalog, places, rendering and the emoji swap live in js/poze.js
 // Escape for text placed in HTML (value="...", <textarea>): quotes or < in
 // names/notes no longer break the forms
 function esc(v){if(v===null||v===undefined)return"";return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
