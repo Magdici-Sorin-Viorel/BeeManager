@@ -102,6 +102,7 @@ function renderSettings(){
     +'<input type="number" inputmode="numeric" min="1" max="90" value="'+th+'" style="width:70px;" oninput="D.settings.inspAlertThreshold=parseInt(this.value)||INSP_ALERT_DEFAULT;save(false);">'
     +'</div>'
     +'</div>'},
+    {id:"stare",ico:"🧪",t:"Starea aplicației",s:"Versiunea de pe telefon · pozele descărcate",h:pzStareHTML()},
     {id:"disp",ico:"🎨",t:"Afișaj",s:({dark:"Temă întunecată",light:"Temă luminoasă",trk:"Temă TRK (consolă)"})[themeId()],h:''
     +'<div class="c" style="margin-bottom:14px;"><div class="ct">'+t("se_display")+'</div>'
     +'<p class="bk-p">Alege cum arată aplicația. Se aplică imediat, pe toate paginile.</p>'

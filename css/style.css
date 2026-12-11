@@ -1734,3 +1734,8 @@ body.light .cs-o{background:rgba(0,0,0,.03);}body.light .cs-o b{background:rgba(
 .hv-ico.pic,.nuc-ico.pic{gap:2px;margin-top:0;}
 .ct .ic-e,.mt .ic-e,h2 .ic-e,h3 .ic-e{width:1.4em;height:1.4em;}
 .fd-ico .ic-e,.se-ico .ic-e,.kb-si .ic-e,.td-i .ic-e{width:1.15em;height:1.15em;vertical-align:middle;}
+/* Setări → Starea aplicației (poze.js) */
+.pz-st{font-size:.85rem;}
+.pz-sr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bdr);}
+.pz-sr b.ok{color:var(--ok,#6fbf4c);}
+.pz-st .bad{color:var(--danger);}

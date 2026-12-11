@@ -1,17 +1,20 @@
 // BeeManager Pro — service worker (offline support)
 //
 // Strategy:
-//  - On first open, caches all app files on the phone.
-//  - App files (html/js/css): try the network first (so you always get
-//    the latest version pushed to GitHub); if no signal within 3 seconds,
-//    use the cached copy.
-//  - Libraries (lib/) and icons: straight from cache (they don't change).
+//  - Install: the app's code files are cached together (all or nothing). The pictures (img/ico) are NOT
+//    part of that: they are fetched afterwards, one by one, and a missing or slow picture never blocks
+//    an update (v91 — before, one picture that failed kept the phone on the old version for good).
+//  - App files (html/js/css): try the network first (so you always get the latest version pushed to
+//    GitHub); if the network hasn't answered in 3 seconds AND there is a cached copy, use the copy.
+//    With no cached copy the answer is awaited — a slow network must not turn into "file missing".
+//  - Libraries (lib/), icons and pictures (img/): straight from cache; when not there yet, from the
+//    network with no time limit. Only good answers (HTTP 200) are ever stored.
 //  - Requests to other sites (Open-Meteo weather) are not touched.
 //
 // When you add a new file to the project, add it to the list below too.
 // When you change the list, bump the number in CACHE.
 
-var CACHE = "beemanager-v90";
+var CACHE = "beemanager-v91";
 
 var FILES = [
   "./",
@@ -144,11 +147,34 @@ var FILES = [
   "img/ico/stare_offline.webp"
 ];
 
+var PICS = FILES.filter(function (f) { return f.indexOf("img/") === 0; });
+var CORE = FILES.filter(function (f) { return f.indexOf("img/") !== 0; });
+
+// one picture → cache (kept only when the server answers 200); never rejects
+function cachePic(c, f) {
+  return c.match(f).then(function (hit) {
+    if (hit) return true;
+    return fetch(new Request(f, { cache: "reload" })).then(function (res) {
+      if (res && res.ok) return c.put(f, res).then(function () { return true; });
+      return false;
+    });
+  }).catch(function () { return false; });
+}
+// all pictures, 6 at a time (a phone on mobile data chokes on 70 parallel requests)
+function cachePics() {
+  return caches.open(CACHE).then(function (c) {
+    var i = 0;
+    function next() { if (i >= PICS.length) return Promise.resolve(); var f = PICS[i++]; return cachePic(c, f).then(next); }
+    var runs = []; for (var k = 0; k < 6; k++) runs.push(next());
+    return Promise.all(runs);
+  }).catch(function () {});
+}
+
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
       // cache: "reload" = fetch files from the server, not the browser cache
-      return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); }));
+      return c.addAll(CORE.map(function (f) { return new Request(f, { cache: "reload" }); }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -160,7 +186,13 @@ self.addEventListener("activate", function (e) {
         return k.indexOf("beemanager-") === 0 && k !== CACHE;
       }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
+      .then(function () { return cachePics(); })
   );
+});
+
+// the page can ask for the pictures again (Setări → Starea aplicației)
+self.addEventListener("message", function (e) {
+  if (e.data === "pics") e.waitUntil(cachePics());
 });
 
 function fromCache(req) {
@@ -175,17 +207,40 @@ function fromCache(req) {
 function networkFirst(req) {
   return new Promise(function (resolve) {
     var done = false;
-    var timer = setTimeout(function () {
-      if (!done) { done = true; resolve(fromCache(req)); }
-    }, 3000);
-    fetch(req).then(function (res) {
+    var net = fetch(req).then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); });
       }
-      if (!done) { done = true; clearTimeout(timer); resolve(res.ok ? res : fromCache(req)); }
+      return res;
+    });
+    // slow network: after 3 s use the cached copy — but only if there is one
+    var timer = setTimeout(function () {
+      if (done) return;
+      caches.match(req, { ignoreSearch: true }).then(function (r) {
+        if (r && !done) { done = true; resolve(r); }
+      });
+    }, 3000);
+    net.then(function (res) {
+      if (done) return;
+      done = true; clearTimeout(timer); resolve(res.ok ? res : fromCache(req).then(function (r) { return r && r.type !== "error" ? r : res; }));
     }).catch(function () {
-      if (!done) { done = true; clearTimeout(timer); resolve(fromCache(req)); }
+      if (done) return;
+      done = true; clearTimeout(timer); resolve(fromCache(req));
+    });
+  });
+}
+
+// lib / icons / pictures: cache first; else the network, however long it takes; only HTTP 200 is stored
+function cacheFirst(req) {
+  return caches.match(req, { ignoreSearch: true }).then(function (r) {
+    if (r) return r;
+    return fetch(req).then(function (res) {
+      if (res && res.ok) {
+        var copy = res.clone(), key = req.url.split("?")[0];
+        caches.open(CACHE).then(function (c) { c.put(key, copy); });
+      }
+      return res;
     });
   });
 }
@@ -197,13 +252,7 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return; // weather etc. → straight to the network
 
   if (url.pathname.indexOf("/lib/") >= 0 || url.pathname.indexOf("/icons/") >= 0 || url.pathname.indexOf("/img/") >= 0) {
-    e.respondWith(caches.match(req).then(function (r) {
-      return r || fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
-      });
-    }));
+    e.respondWith(cacheFirst(req));
     return;
   }
   e.respondWith(networkFirst(req));

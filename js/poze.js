@@ -214,10 +214,43 @@ if(typeof BM==="object")BM.poze=POZEDB;
 
 // ── rendering ──
 function icoOn(){return POZE_ON;}
+// fallbacks are kept here (index in data-fb) so a picture that can't be loaded turns back into its emoji / icon
+var ICO_FB=[""],_icoFbIx={},_icoBad={};   // _icoBad: picture URLs that could not be loaded in this session
 function ico(loc,fallback,cls){
   if(!icoOn())return fallback||"";
-  var id=POZEDB.pt(loc);if(!id)return fallback||"";
-  return'<img class="ic'+(cls?" "+cls:"")+'" src="'+POZEDB.src(id)+'" alt="" draggable="false">';
+  var id=POZEDB.pt(loc);if(!id||_icoBad[POZEDB.src(id)])return fallback||"";
+  var fb=fallback||"",n=_icoFbIx[fb];if(n===undefined){n=ICO_FB.length;ICO_FB.push(fb);_icoFbIx[fb]=n;}
+  return'<img class="ic'+(cls?" "+cls:"")+'" src="'+POZEDB.src(id)+'" data-fb="'+n+'" alt="" draggable="false">';
+}
+// ── A picture that failed to load ──
+// On a phone the first open after an update still runs under the OLD service worker (it gives up after 3 s),
+// and a slow network can drop a picture at any time. So every failed picture is asked for again — after
+// 1.5 s, 4 s, 9 s and 20 s — and once more when a new service worker takes over. If it still isn't there,
+// the place goes back to what it showed before the pictures (the emoji / the old icon), never a broken image.
+var ICO_RETRY=[1500,4000,9000,20000];
+function icoFail(im){
+  var n=+(im.getAttribute("data-try")||0),base=(im.getAttribute("data-src0")||im.getAttribute("src")||"").split("?")[0];
+  if(!base)return;
+  im.setAttribute("data-src0",base);
+  if(n>=ICO_RETRY.length){   // give up: back to the emoji / old icon
+    _icoBad[base]=1;
+    var p=im.parentNode;if(!p)return;
+    if(im.classList.contains("ic-e")){_icoBusy=true;try{p.replaceChild(document.createTextNode(im.alt),im);}finally{_icoBusy=false;}return;}
+    var fb=ICO_FB[+im.getAttribute("data-fb")||0]||"";
+    if(fb){var t=document.createElement("template");t.innerHTML=fb;_icoBusy=true;try{p.replaceChild(t.content,im);}finally{_icoBusy=false;}}
+    else im.style.visibility="hidden";
+    return;
+  }
+  im.setAttribute("data-try",n+1);im.style.visibility="hidden";
+  setTimeout(function(){if(im.isConnected)im.src=base+"?r="+(n+1);},ICO_RETRY[n]);
+}
+if(typeof document!=="undefined"){
+  document.addEventListener("error",function(e){var im=e.target;if(im&&im.tagName==="IMG"&&im.classList&&im.classList.contains("ic"))icoFail(im);},true);
+  document.addEventListener("load",function(e){var im=e.target;if(im&&im.tagName==="IMG"&&im.classList&&im.classList.contains("ic")&&im.style.visibility==="hidden"&&im.naturalWidth)im.style.visibility="";},true);
+  // a new service worker has taken control → ask again for whatever is still missing
+  if(typeof navigator!=="undefined"&&navigator.serviceWorker)navigator.serviceWorker.addEventListener("controllerchange",function(){
+    _icoBad={};[].slice.call(document.querySelectorAll("img.ic[data-try]")).forEach(function(im){im.setAttribute("data-try","0");im.src=(im.getAttribute("data-src0")||im.src).split("?")[0]+"?c="+Date.now();});
+  });
 }
 // page id (nav.js) → menu place
 var ICO_PG={hives:"stupi",treatments:"tratamente",settings:"setari"};
@@ -236,12 +269,15 @@ var ICO_RX=new RegExp("("+Object.keys(ICO_EMO).join("|")+")\\uFE0F?","g"),ICO_SK
 function icoSwapText(n){
   var p=n.parentNode;if(!p||ICO_SKIP[p.nodeName]||(p.namespaceURI&&p.namespaceURI.indexOf("svg")>=0)||(p.closest&&p.closest("[data-noico]")))return;
   var tx=n.nodeValue;ICO_RX.lastIndex=0;if(!ICO_RX.test(tx))return;ICO_RX.lastIndex=0;
+  var okSrc=function(e){var u=POZEDB.src(POZEDB.pt(ICO_EMO[e]));return u&&!_icoBad[u]?u:"";};
   var fr=document.createDocumentFragment(),last=0,m;
   while((m=ICO_RX.exec(tx))){
+    var u=okSrc(m[1]);if(!u)continue;   // picture known to be missing → the emoji stays
     if(m.index>last)fr.appendChild(document.createTextNode(tx.slice(last,m.index)));
-    var im=document.createElement("img");im.className="ic ic-e";im.alt=m[0];im.draggable=false;im.src=POZEDB.src(POZEDB.pt(ICO_EMO[m[1]]));fr.appendChild(im);
+    var im=document.createElement("img");im.className="ic ic-e";im.alt=m[0];im.draggable=false;im.src=u;fr.appendChild(im);
     last=m.index+m[0].length;
   }
+  if(!last)return;
   if(last<tx.length)fr.appendChild(document.createTextNode(tx.slice(last)));
   p.replaceChild(fr,n);
 }
@@ -266,3 +302,47 @@ function icoStart(){
   }
   if(icoOn())icoSwap(document.body);else icoRestore();
 }
+
+// ═══════════════════════════════════════════
+// Setări → Starea aplicației: which version runs on this phone and whether every picture got here
+// (read-only; the only button asks the phone to download the pictures again)
+// ═══════════════════════════════════════════
+function pzStareHTML(){
+  setTimeout(pzStare,0);
+  return'<div class="c" style="margin-bottom:14px;"><div class="ct" data-noico>Starea aplicației</div>'
+    +'<p class="bk-p">Aici vezi ce versiune rulează pe acest telefon și dacă au ajuns toate pozele. E de folos după ce pui o versiune nouă pe GitHub.</p>'
+    +'<div id="pzStare" class="pz-st" data-noico>Verific…</div>'
+    +'<div class="br" style="margin-top:12px;"><button class="btn" onclick="pzReia()">Descarcă din nou pozele</button><button class="btn gh" onclick="pzStare(true)">Verifică pe server</button></div></div>';
+}
+window.pzStare=function(server){
+  var el=document.getElementById("pzStare");if(!el)return;
+  var files=Object.keys(POZE).map(function(id){return POZE_DIR+id+".webp";}),row=function(a,b,cls){return'<div class="pz-sr"><span>'+a+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+b+'</b></div>';};
+  if(!window.caches||!navigator.serviceWorker){el.innerHTML=row("Lucru fără internet","indisponibil în acest browser","bad");return;}
+  caches.keys().then(function(ks){
+    ks=ks.filter(function(k){return k.indexOf("beemanager-")===0;}).sort();
+    return Promise.all(files.map(function(f){return caches.match(f,{ignoreSearch:true}).then(function(r){return r&&r.ok?null:f;});})).then(function(miss){
+      miss=miss.filter(Boolean);
+      var ctl=navigator.serviceWorker.controller,h=row("Versiune pe telefon",ks.length?ks.map(function(k){return k.replace("beemanager-","");}).join(" + "):"neinstalată",ks.length===1?"":"bad")
+        +(ks.length>1?'<div class="hv-ts">Sunt două versiuni: cea nouă nu a preluat încă. Închide aplicația de tot și deschide-o din nou.</div>':'')
+        +row("Lucru fără internet",ctl?"pornit":"nepornit încă",ctl?"":"bad")
+        +row("Poze în memoria telefonului",(files.length-miss.length)+" din "+files.length,miss.length?"bad":"ok");
+      if(miss.length)h+='<div class="hv-ts" style="margin-top:6px;">Lipsesc din memorie: '+miss.map(function(f){return esc(f.replace(POZE_DIR,""));}).join(", ")+'</div>';
+      el.innerHTML=h;
+      if(!server||!miss.length){if(server)el.innerHTML+='<div class="hv-ts" style="margin-top:6px;">Toate pozele sunt pe telefon; nu e nimic de verificat pe server.</div>';return;}
+      el.innerHTML+='<div class="hv-ts" id="pzSrv" style="margin-top:6px;">Verific pe server…</div>';
+      Promise.all(miss.map(function(f){return fetch(f+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return[f,r.status];},function(){return[f,0];});})).then(function(rs){
+        var nf=rs.filter(function(x){return x[1]===404;}),er=rs.filter(function(x){return x[1]!==404&&x[1]!==200;}),s=document.getElementById("pzSrv");if(!s)return;
+        s.innerHTML=(nf.length?'<b class="bad">Nu sunt pe server ('+nf.length+'):</b> '+nf.map(function(x){return esc(x[0]);}).join(", ")+'. Trebuie urcate pe GitHub, în folderul img/ico.':'')
+          +(er.length?(nf.length?'<br>':'')+'Nu am putut verifica '+er.length+' (rețea).':'')
+          +(!nf.length&&!er.length?'Toate sunt pe server. Apasă „Descarcă din nou pozele”.':'');
+      });
+    });
+  }).catch(function(){el.innerHTML=row("Stare","nu am putut citi memoria","bad");});
+};
+window.pzReia=function(){
+  _icoBad={};
+  var c=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(!c){toast("Lucrul fără internet nu e pornit încă. Închide și redeschide aplicația","⚠️");return;}
+  c.postMessage("pics");toast("Descarc pozele…","⏳");
+  setTimeout(function(){pzStare();},6000);setTimeout(function(){pzStare();buildNav();},15000);
+};

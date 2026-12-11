@@ -1,4 +1,13 @@
 // BeeManager Pro — nav.js
+
+// Safety net: poze.js did not arrive (first open after an update, slow network, the old service worker gave up on
+// the new file). The app must still start — without pictures, with the icons and emoji it had before.
+if(typeof ico!=="function"){
+  var POZE_ON=false,POZE={},POZE_LOC={},POZEDB={pt:function(){return"";},src:function(){return"";},are:function(){return false;},catalog:function(){return[];},locuri:function(){return[];}};
+  var icoOn=function(){return false;},ico=function(l,f){return f||"";},icoStart=function(){},icoStup=function(){return"";};
+  var icoPg=function(id,fa,cls){return'<i class="fas '+fa+'"'+(cls==="ic-h2"?' style="color:var(--gold)"':'')+'></i>';};
+  var pzStareHTML=function(){return"";};
+}
 // Navigation (sidebar, bottom bar, drawer), go(), render(), modal
 
 // ═══════════════════════════════════════════
