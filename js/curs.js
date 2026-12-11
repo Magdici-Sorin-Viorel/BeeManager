@@ -115,7 +115,7 @@ window.csTab=function(t){_csTab=t;renderCurs();};
 
 function csAziHTML(){
   var z=BM.curs.sesiune(),c=BM.curs.setari();
-  if(!z.q.length)return'<div class="c"><div class="ct">🎓 Gata pe azi</div><p class="bk-p">Nu ai nimic de repetat azi și ai trecut prin toate întrebările noi. Revino mâine.</p></div>';
+  if(!z.q.length)return'<div class="c"><div class="ct">🎓 Gata pe azi</div>'+icoGol("gol_curs","Nu ai nimic de repetat azi și ai trecut prin toate întrebările noi. Revino mâine.","bk-p")+'</div>';
   if(z.i>=z.q.length)return csGataHTML(z);
   var id=z.q[z.i],q=BM.curs.intrebare(id);
   if(!q){z.i++;save(false);return csAziHTML();}

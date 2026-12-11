@@ -496,8 +496,8 @@ function hvGridHTML(q){
   var all=BM.stupi.randuri().filter(function(h){return nucTab?hvIsNuc(h):!hvIsNuc(h);});
   var list=hvFilter(q).filter(function(h){return nucTab?hvIsNuc(h):!hvIsNuc(h);});
   if(!all.length)return nucTab
-    ?'<div class="al ali">'+ico("stupi_nucleu","🐝","ic-in")+' '+L2("Niciun roi în formare. Apasă «🐝 Roi nou» sau butonul 🐝 de pe cardul unui stup donator.","No nucs in progress. Tap «🐝 New nuc» or the 🐝 button on a donor hive's card.")+'</div>'
-    :(icoOn()?'<div class="ic-empty">'+ico("stupi_niciun_stup","")+'<div>'+t("hv_empty")+'</div></div>':'<div class="al ali">'+t("hv_empty")+'</div>');
+    ?icoGol("gol_roiuri",L2("Niciun roi în formare. Apasă «🐝 Roi nou» sau butonul 🐝 de pe cardul unui stup donator.","No nucs in progress. Tap «🐝 New nuc» or the 🐝 button on a donor hive's card."),"al ali",ico("stupi_nucleu","🐝","ic-in"))
+    :icoGol((D.inspections||[]).length?"gol_stupi":"gol_bun_venit",t("hv_empty"));
   if(!list.length)return'<div class="al ali">'+t("h_not_found")+' "'+esc(q)+'".</div>';
   if(nucTab)return'<div class="g gc hv-grid">'+list.map(nucCardHTML).join("")+'</div>';
   // hives away on migration: only a small band (full card is in Pastorare)

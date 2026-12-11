@@ -46,7 +46,7 @@ function renderTreatments(){
 // ── „Tratamente” tab ──────────────────────────────────────────────
 function tvTreatListHTML(){
   var trs=BM.tratamente.randuri().slice();
-  if(!trs.length)return'<div class="al ali">'+t("tr_no")+'</div>';
+  if(!trs.length)return icoGol("gol_tratamente",t("tr_no"));
   var act=trs.filter(function(x){return trStatus(x)==="active";}).sort(function(a,b){return trEnd(a)<trEnd(b)?-1:1;});
   var pl=trs.filter(function(x){return trStatus(x)==="planned";}).sort(function(a,b){return a.date<b.date?-1:1;});
 
@@ -54,7 +54,7 @@ function tvTreatListHTML(){
     if(!list.length)return"";
     return'<div class="tv-sec-t">'+title+' <span class="bg gy">'+list.length+'</span></div><div class="g gc hv-grid">'+list.map(tvCardHTML).join("")+'</div>';
   }
-  if(!act.length&&!pl.length)return'<div class="al ali">'+L2("Niciun tratament în curs sau planificat. Cele încheiate sunt în tabul ✅ Încheiate.","No active or planned treatment. Finished ones are in the ✅ Finished tab.")+'</div>';
+  if(!act.length&&!pl.length)return icoGol("gol_tratamente",L2("Niciun tratament în curs sau planificat. Cele încheiate sunt în tabul ✅ Încheiate.","No active or planned treatment. Finished ones are in the ✅ Finished tab."));
   return sec("▶️ "+L2("În curs","Active"),act)+sec("🗓️ "+L2("Planificate","Planned"),pl);
 }
 

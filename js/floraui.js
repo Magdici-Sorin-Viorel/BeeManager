@@ -37,7 +37,7 @@ function flDiffHTML(){
   if(!d&&!apar.length&&!lipsa.length)return c.coords?"":'<div class="al ali" style="font-size:.78rem;margin-bottom:12px;">📍 '+esc(c.nume)+': același relief ca acasă — aceleași plante și aceleași date. Când ajungi la vatră, apasă „📍 Sunt la vatră acum” în ✏️ pastorală ca să fie calculate pentru locul exact.</div>';
   var rows=here.filter(function(p){return p.cat==="main"||(p.cat==="pri"&&!mineH[p.id]);}).map(function(p){
     var sc=plState(p,yr,cd,c.off),sh=mineH[p.id]?BM.flora.cu(home,function(){return plState(p,yr,cd,home.off);}):null;
-    return'<div class="fl-dr" role="button" onclick="calPlM(\''+p.id+'\')"><span class="fl-dn">'+p.ic+' '+esc(plantN(p))+'</span>'
+    return'<div class="fl-dr" role="button" onclick="calPlM(\''+p.id+'\')"><span class="fl-dn">'+icoPl(p)+' '+esc(plantN(p))+'</span>'
       +'<span class="fl-dd"><b>'+flDM(yr,sc.s)+' – '+flDM(yr,sc.e)+'</b><small>💯 '+flDM(yr,sc.ps)+' – '+flDM(yr,sc.pe)+'</small></span>'
       +'<span class="fl-dh">'+(sh?'acasă '+flDM(yr,sh.s):'<span class="bg gg">doar aici</span>')+'</span></div>';}).join("");
   return'<div class="c fl-diff"><div class="ct">🚚 Ce se schimbă la '+esc(c.nume)+'</div>'
@@ -61,10 +61,10 @@ function flManRowsHTML(){
     if(_flMan.f==="mine"&&!mine)return false;if(_flMan.f==="rest"&&mine)return false;
     return !qn||nrm(p.n).indexOf(qn)>=0||nrm(p.lat).indexOf(qn)>=0||nrm(p.ne).indexOf(qn)>=0||nrm(p.z).indexOf(qn)>=0;})
     .sort(function(a,b){return plDoy(yr,a.b[0],a.b[1],0)-plDoy(yr,b.b[0],b.b[1],0);});
-  if(!l.length)return'<div class="al ali">Nicio plantă găsită.</div>';
+  if(!l.length)return icoGol("gol_calendar","Nicio plantă găsită.");
   return l.map(function(p){var mine=flIsMine(p,c),s=plDoy(yr,p.b[0],p.b[1],c.off),e=plDoy(yr,p.b[2],p.b[3],c.off);
     return'<div class="fl-row'+(mine?" on":"")+'"><button class="fl-star" aria-label="'+(mine?"Scoate din flora mea":"Pune în flora mea")+'" onclick="flToggle(\''+p.id+'\')">'+(mine?"★":"☆")+'</button>'
-      +'<div class="fl-rb" role="button" onclick="flEditM(\''+p.id+'\')"><b>'+p.ic+' '+esc(plantN(p))+(p.cat==="main"?' <span class="bg gy">cules principal</span>':'')+(p.custom?' <span class="bg gb">a mea</span>':p.edited&&(p.b!==undefined)&&flIsEdited(p)?' <span class="bg gb">modificată</span>':'')+'</b>'
+      +'<div class="fl-rb" role="button" onclick="flEditM(\''+p.id+'\')"><b>'+icoPl(p)+' '+esc(plantN(p))+(p.cat==="main"?' <span class="bg gy">cules principal</span>':'')+(p.custom?' <span class="bg gb">a mea</span>':p.edited&&(p.b!==undefined)&&flIsEdited(p)?' <span class="bg gb">modificată</span>':'')+'</b>'
       +'<span>🌸 '+flDM(yr,s)+' – '+flDM(yr,e)+' · 🍯'+"●".repeat(p.nec||0)+"○".repeat(3-(p.nec||0))+' · '+(p.zn||"cdm").split("").map(function(k){return FL_RELIEF[k]?FL_RELIEF[k].ic:"";}).join("")+'</span></div>'
       +'<span class="hv-arr">✏️</span></div>';}).join("");
 }
@@ -87,7 +87,7 @@ window.flEditM=function(id){
   var p=id?BM.flora.get(id):null,c=BM.flora.context(),yr=new Date().getFullYear(),off=c.off;
   var b=p?p.b:[5,1,5,31],pk=p?p.pk:[5,8,5,25],zn=p?(p.zn||"cdm"):c.relief;
   var num=function(idn,v){return'<select id="'+idn+'">'+[0,1,2,3].map(function(n){return'<option value="'+n+'"'+(n===v?" selected":"")+'>'+["0 — deloc","1 — puțin","2 — bun","3 — foarte bun"][n]+'</option>';}).join("")+'</select>';};
-  openM('<div class="mt">'+(p?'✏️ '+p.ic+' '+esc(plantN(p)):'➕ Plantă nouă')+'</div>'
+  openM('<div class="mt">'+(p?'✏️ '+icoPl(p)+' '+esc(plantN(p)):'➕ Plantă nouă')+'</div>'
     +'<div class="r2"><div>'+L("Nume")+'<input id="feN" value="'+esc(p?p.n:"")+'" placeholder="ex: Rapiță de toamnă"></div>'
     +'<div>'+L("Iconiță")+'<input id="feI" value="'+esc(p?p.ic:"🌼")+'" maxlength="4" style="max-width:90px;"></div></div>'
     +L("Categorie")+'<select id="feC">'+[["main","🌼 Cules principal"],["pri","★ Secundar prioritar"],["sec","Secundar"]].map(function(x){return'<option value="'+x[0]+'"'+((p?p.cat:"sec")===x[0]?" selected":"")+'>'+x[1]+'</option>';}).join("")+'</select>'
@@ -173,10 +173,10 @@ function flTripHTML(p){
     var next=mine.map(function(x){return{p:x,st:plState(x,yr,cd,c.off)};}).filter(function(x){return x.st.until>0&&x.p.cat!=="sec";}).sort(function(a,b){return a.st.until-b.st.until;})[0];
     var d=c.off-home.off,out='<div class="fl-trip"><div class="fl-th">'+c.ico+' '+cap(c.reliefNume)+(c.alt!=null?' · ~'+Math.round(c.alt)+' m':'')+(d?' · <b>'+(d>0?"+":"−")+Math.abs(d)+' zile</b> față de acasă':'')+(c.coords?'':' · <span class="hv-dim">poziție aproximativă</span>')+'</div>';
     if(tp){var st=plState(tp,yr,cd,c.off);
-      out+='<div class="fl-tl">'+tp.ic+' <b>'+esc(plantN(tp))+'</b> aici: '+flDM(yr,st.s)+' – '+flDM(yr,st.e)+' · 💯 '+flDM(yr,st.ps)+' – '+flDM(yr,st.pe)
+      out+='<div class="fl-tl">'+icoPl(tp)+' <b>'+esc(plantN(tp))+'</b> aici: '+flDM(yr,st.s)+' – '+flDM(yr,st.e)+' · 💯 '+flDM(yr,st.ps)+' – '+flDM(yr,st.pe)
         +' <span class="bg '+(st.inPeak?"gg":st.inBloom?"gy":"gb")+'">'+(st.inPeak?"nectar maxim":st.inBloom?(st.phase==="start"?"început":"spre final")+" · încă "+Math.max(0,st.left)+" zile":st.until>0?"în "+st.until+" zile":"s-a terminat")+'</span></div>';}
-    if(now.length)out+='<div class="fl-tl">🌸 În floare acum: '+now.slice(0,5).map(function(x){return x.ic+' '+esc(plantN(x));}).join(" · ")+(now.length>5?' +'+(now.length-5):'')+'</div>';
-    if(next&&(!tp||next.p.id!==tp.id))out+='<div class="fl-tl">⏭️ Urmează: '+next.p.ic+' '+esc(plantN(next.p))+' în '+next.st.until+' zile</div>';
+    if(now.length)out+='<div class="fl-tl">🌸 În floare acum: '+now.slice(0,5).map(function(x){return icoPl(x)+' '+esc(plantN(x));}).join(" · ")+(now.length>5?' +'+(now.length-5):'')+'</div>';
+    if(next&&(!tp||next.p.id!==tp.id))out+='<div class="fl-tl">⏭️ Urmează: '+icoPl(next.p)+' '+esc(plantN(next.p))+' în '+next.st.until+' zile</div>';
     return out+'<button class="lnk" onclick="BM.flora.alegeContext(\''+p.id+'\');go(\'calendar\')">📅 Calendarul de la vatră ›</button></div>';
   });
 }

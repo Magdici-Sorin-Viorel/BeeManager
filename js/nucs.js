@@ -342,7 +342,7 @@ function genLineCardHTML(l,M){
 function renderGenealogy(){
   if(!BM.regine.randuri().length&&!genAll().some(function(h){return h.nuc;})){   // empty app: nothing to show yet
     setP('<div class="hv-top"><h2>'+icoPg("genealogie","fa-sitemap","ic-h2")+' '+L2("Genealogie","Genealogy")+'</h2></div>'
-      +'<div class="al ali">🌳 '+L2("Genealogia apare după ce adaugi stupi cu regina lor (în ✏️ Editează → Regina) sau faci primul roi.","The genealogy appears once you add hives with their queen (✏️ Edit → Queen) or make your first nuc.")+'</div>');
+      +icoGol("gol_genealogie",L2("Genealogia apare după ce adaugi stupi cu regina lor (în ✏️ Editează → Regina) sau faci primul roi.","The genealogy appears once you add hives with their queen (✏️ Edit → Queen) or make your first nuc."),"al ali","🌳"));
     return;
   }
   var M=genModel(),S=M.S;

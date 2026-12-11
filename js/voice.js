@@ -122,7 +122,7 @@ window.qrScan=function(){
     }else qrLoadJsQR(startLoop);
   }).catch(function(e){
     var m=document.getElementById("qsMsg");
-    if(m)m.innerHTML="⚠️ Nu am acces la cameră. Permite camera pentru aplicație (lacătul de lângă adresă → Permisiuni) sau alege stupul din listă.";
+    if(m)m.innerHTML=icoGol("gol_scan","Nu am acces la cameră. Permite camera pentru aplicație (lacătul de lângă adresă → Permisiuni) sau alege stupul din listă.","qs-msg","⚠️");
   });
 };
 function qrLoadJsQR(cb){

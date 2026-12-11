@@ -176,7 +176,7 @@ function ptPlanHTML(){
     h+='<div class="c pt-g"><div class="ct">🐝 '+(G.length===1?"Toți stupii":esc(nm.slice(0,6).join(", "))+(nm.length>6?" și încă "+(nm.length-6):""))+' <span class="bg gy">'+nm.length+'</span></div>';
     // flows strip
     if(P.culesuri.length){
-      h+='<div class="pt-fl">'+P.culesuri.map(function(f){return'<span class="pt-f">'+f.ic+' '+esc(f.nume)+' <i>'+devFmt(f.de)+'–'+devFmt(f.pana)+(f.pastoral?' · '+esc(f.loc):'')+'</i></span>';}).join("")+'</div>'
+      h+='<div class="pt-fl">'+P.culesuri.map(function(f){return'<span class="pt-f">'+icoPl(f)+' '+esc(f.nume)+' <i>'+devFmt(f.de)+'–'+devFmt(f.pana)+(f.pastoral?' · '+esc(f.loc):'')+'</i></span>';}).join("")+'</div>'
         +'<div class="pt-no">⛔ Fără tratamente chimice cât sunt magaziile pe stup: '+devFmt(P.culesDe)+' – '+(P.extractie?'extracția din '+devFmt(P.extractie):'ultima extracție (după '+devFmt(P.culesPana)+')')+'</div>';
     }else h+='<div class="pt-no">Nu ai bifat plante de cules principal pentru locul acesta (Calendar → plantele mele); planul folosește date generale.</div>';
     // what the hives show now

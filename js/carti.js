@@ -375,7 +375,7 @@ function renderSugestii(){
   var a=_kbA=BM.sugestii.azi(),nS=a.situatii.length,nH=a.peStupi.filter(function(x){return x.sfaturi.length;}).length;
   var tab=function(id,l,n){return'<button class="tv-tab'+(_kbTab===id?" on":"")+'" onclick="_kbTab=\''+id+'\';render()">'+l+(n!=null?' <span class="bg gy">'+n+'</span>':'')+'</button>';};
   var body="";
-  if(_kbTab==="sit")body=kbAnalizaHTML(a)+(nS?a.situatii.map(kbSitHTML).join(""):'<div class="al ali">Nicio situație deosebită azi.</div>');
+  if(_kbTab==="sit")body=kbAnalizaHTML(a)+(nS?a.situatii.map(kbSitHTML).join(""):icoGol("gol_sugestii","Nicio situație deosebită azi."));
   else if(_kbTab==="stupi")body=kbAnalizaHTML(a)+kbHiveHTML(a.stupina,true)+a.peStupi.map(function(x){return kbHiveHTML(x);}).join("")
     +(nH||a.stupina.sfaturi.length?"":'<div class="al ali">Niciun sfat anume pentru stupii tăi azi.</div>');
   else body=kbLibraryHTML();

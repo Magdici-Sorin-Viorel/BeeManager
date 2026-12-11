@@ -149,7 +149,7 @@ function renderHranire(){
   var isEN=D.settings.lang==="en";
   var feedings=BM.hraniri.randuri()||[];
   if(!BM.stupi.randuri().length){
-    setP('<h2 style="margin-bottom:12px;">'+icoPg("hranire","fa-bowl-rice","ic-h2")+' '+t("hr_title")+'</h2><div class="al alw">'+t("hr_no_hives")+'</div>');
+    setP('<h2 style="margin-bottom:12px;">'+icoPg("hranire","fa-bowl-rice","ic-h2")+' '+t("hr_title")+'</h2>'+icoGol("gol_hranire",t("hr_no_hives"),"al alw"));
     return;
   }
   var today=fdToday();

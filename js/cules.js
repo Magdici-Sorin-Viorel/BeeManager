@@ -12,11 +12,11 @@ function renderCules(){
 }
 // ── list ──
 function cuListHTML(list){
-  if(!list.length)return'<div class="al ali">🍯 Nicio extracție încă. Când scoți ramele cu miere, apasă <b>➕ Extracție</b>: notezi câte rame ai luat din fiecare stup, iar după stors pui kilogramele totale — aplicația împarte mierea pe stupi.</div>';
+  if(!list.length)return icoGol("gol_cules",'Nicio extracție încă. Când scoți ramele cu miere, apasă <b>➕ Extracție</b>: notezi câte rame ai luat din fiecare stup, iar după stors pui kilogramele totale — aplicația împarte mierea pe stupi.',"al ali","🍯");
   var open=cuPending(list);
   return(open.length?'<div class="al alw">⏳ '+open.length+(open.length===1?' extracție fără kg':' extracții fără kg')+' — după stors, apasă „Pun kg”.</div>':'')
     +list.map(function(e){var sp=BM.cules.impartire(e);
-      return'<div class="c cu-card'+(sp.real?"":" est")+'"><div class="cu-h"><b>'+BM.cules.icoCules(e.cules)+' '+esc(BM.cules.numeCules(e.cules))+'</b><span class="hv-ts">📅 '+devFmt(e.date)+' · '+sp.rame+' rame · '+sp.stupi.length+(sp.stupi.length===1?" stup":" stupi")+'</span></div>'
+      return'<div class="c cu-card'+(sp.real?"":" est")+'"><div class="cu-h"><b>'+icoPl({id:e.cules,ic:BM.cules.icoCules(e.cules)})+' '+esc(BM.cules.numeCules(e.cules))+'</b><span class="hv-ts">📅 '+devFmt(e.date)+' · '+sp.rame+' rame · '+sp.stupi.length+(sp.stupi.length===1?" stup":" stupi")+'</span></div>'
         +'<div class="cu-kg">'+(sp.real?'<b>'+sp.kg+' kg</b><small>'+(sp.rame?(sp.kg/sp.rame).toFixed(2):"—")+' kg / ramă</small>':'<b class="hv-dim">~'+sp.kg+' kg</b><small>estimat · kg se pun după stors</small>')+'</div>'
         +'<div class="cu-rows">'+cuByHive(sp).map(function(r){return'<span class="cu-chip"><b>'+esc(r.nume)+'</b> '+r.n+' r. → '+(sp.real?"":"~")+r.kg+' kg</span>';}).join("")+'</div>'
         +(e.note?'<div class="hv-ts">📝 '+esc(e.note)+'</div>':'')
@@ -40,7 +40,7 @@ function cuProgHTML(){
 // kg per frame: learned values + the user's own references
 function cuKgRamaHTML(c){
   var LR=BM.cules.invatat(),types=BM.cules.tipuriRama();
-  var learned=Object.keys(LR).filter(function(k){return k.indexOf("*|")!==0;}).map(function(k){var p=k.split("|");return'<div class="cu-line"><span>'+BM.cules.icoCules(p[0])+' '+esc(BM.cules.numeCules(p[0]))+' · '+esc(p[1])+'</span><b>'+LR[k].kg+' kg</b><span class="hv-ts">'+LR[k].n+(LR[k].n===1?" extracție":" extracții")+'</span></div>';});
+  var learned=Object.keys(LR).filter(function(k){return k.indexOf("*|")!==0;}).map(function(k){var p=k.split("|");return'<div class="cu-line"><span>'+icoPl({id:p[0],ic:BM.cules.icoCules(p[0])})+' '+esc(BM.cules.numeCules(p[0]))+' · '+esc(p[1])+'</span><b>'+LR[k].kg+' kg</b><span class="hv-ts">'+LR[k].n+(LR[k].n===1?" extracție":" extracții")+'</span></div>';});
   return'<div class="c"><div class="ct">⚖️ Kg la o ramă</div>'
     +'<p class="bk-p">Pentru estimări și pentru împărțirea mierii pe stupi. Aplicația <b>învață</b> din fiecare extracție la care pui kg; până atunci folosește valoarea ta sau cea standard.</p>'
     +(learned.length?'<div class="hv-ts" style="margin-bottom:4px;">📚 Învățat din extracțiile tale:</div><div class="cu-rows">'+learned.join("")+'</div>':'<div class="hv-ts">Nimic învățat încă — după prima extracție cu kg apare aici.</div>')
@@ -55,7 +55,7 @@ function cuYearsHTML(){
   if(!A.length)return'<div class="al ali">📈 Comparația pe ani apare după prima extracție: același cules (salcâm cu salcâm, tei cu tei) de la un an la altul.</div>';
   return A.map(function(c){
     var mx=Math.max.apply(null,c.ani.map(function(y){return y.kg;}))||1;
-    return'<div class="c" style="margin-bottom:12px;"><div class="ct">'+c.ico+' '+esc(c.nume)+'</div>'
+    return'<div class="c" style="margin-bottom:12px;"><div class="ct">'+icoPl({id:c.cules,ic:c.ico})+' '+esc(c.nume)+'</div>'
       +c.ani.slice().reverse().map(function(y){
         var d=y.delta,dl=d==null?'<span class="hv-ts">primul an</span>':'<span class="bg '+(d>=0?"gg":"gr")+'">'+(d>=0?"▲ +":"▼ ")+d+'% față de anul trecut</span>';
         return'<div class="cu-yr"><div class="cu-yr-h"><b>'+y.an+'</b>'+dl+'</div>'

@@ -61,7 +61,7 @@ function renderCalendar(){
     +'<div class="tv-tabs gen-sort" style="margin-top:8px;">'+[["main",L2("Principale","Main")],["pri",L2("Prioritare","Priority")],["all",L2("Toate","All")+" ("+all.length+")"]].map(function(x){return'<button class="tv-tab'+(_calView===x[0]?" on":"")+'" onclick="_calView=\''+x[0]+'\';renderCalendar()">'+x[1]+'</button>';}).join("")+'</div>'
     +'<div class="cl-y"><div class="cl-yh"><span></span><div class="cl-ym">'+months.map(function(mm){return'<i>'+mm+'</i>';}).join("")+'</div></div>'
     +view.map(function(x){var st=x.st;
-      return'<div class="cl-yr'+(x.p.cat==="main"?" mn":"")+(st.inBloom?" now":"")+'" onclick="calPlM(\''+x.p.id+'\')" style="cursor:pointer"><span class="cl-yn">'+x.p.ic+' '+esc(plantN(x.p))+'</span>'
+      return'<div class="cl-yr'+(x.p.cat==="main"?" mn":"")+(st.inBloom?" now":"")+'" onclick="calPlM(\''+x.p.id+'\')" style="cursor:pointer"><span class="cl-yn">'+icoPl(x.p)+' '+esc(plantN(x.p))+'</span>'
         +'<div class="cl-yb"><i class="bl" style="left:'+P(st.s)+'%;width:'+(P(st.e)-P(st.s))+'%"></i><i class="pk" style="left:'+P(st.ps)+'%;width:'+(P(st.pe)-P(st.ps))+'%"></i><b style="left:'+P(cd)+'%"></b></div></div>';}).join("")
     +'</div><button class="btn gh fl-allb" onclick="flManM()">🌍 Toate plantele din România ('+BM.flora.catalog().length+') · adaugă / schimbă</button>'
     +'<div class="hv-ts" style="margin-top:6px;">▬ '+L2("înflorire","bloom")+' · <span style="color:var(--gold)">▬</span> '+L2("nectar maxim","peak nectar")+' · <span style="color:var(--danger)">│</span> '+L2("azi","today")+'</div></div>';
@@ -75,7 +75,7 @@ function renderCalendar(){
     +'<button class="btn" onclick="bloomObsM()">👀 '+L2("Am văzut înflorit","I saw it bloom")+'</button></div>';
   // observation chip + observations grouped by plant
   var obChip=function(c){var dv=c.raw;
-    return'<span class="cl-ob">'+c.p.ic+' <b>'+esc(plantN(c.p))+'</b> '+(c.o.phase==="peak"?"💯":"🌱")+' '+c.o.date.slice(8,10)+'.'+c.o.date.slice(5,7)
+    return'<span class="cl-ob">'+icoPl(c.p)+' <b>'+esc(plantN(c.p))+'</b> '+(c.o.phase==="peak"?"💯":"🌱")+' '+c.o.date.slice(8,10)+'.'+c.o.date.slice(5,7)
       +' <span class="'+(dv<0?"ok":dv>0?"lt":"")+'">'+(dv===0?L2("la timp","on time"):(dv>0?"+":"")+dv+L2("z","d"))+'</span><button onclick="event.stopPropagation();bloomObsDel(\''+c.o.id+'\')" aria-label="✕">✕</button></span>';};
   var obsBy={};curObs.forEach(function(c){(obsBy[c.p.id]=obsBy[c.p.id]||[]).push(c);});
   var devTxt=tot!=null&&tot!==0?L2("Anul acesta înfloritul e","This year bloom is")+' <b>'+Math.abs(tot)+' '+L2("zile","days")+' '+(tot<0?L2("mai devreme","earlier"):L2("mai târziu","later"))+'</b> '+L2("față de calendar","vs. the calendar")
@@ -85,7 +85,7 @@ function renderCalendar(){
     var ring,hm;
     if(curM.length){var m0=curM[0],s0=m0.st,pc=Math.round(Math.max(0,Math.min(1,(cd-s0.s)/((s0.e-s0.s)||1)))*100);
       ring='<div class="bd-ring" style="--p:'+pc+'"><div><b>'+Math.max(0,s0.left)+'</b><span>'+L2("zile rămase","days left")+'</span></div></div>';
-      hm='<div class="bd-hk">🌼 '+L2("Cules principal","Main flow")+'</div><div class="bd-hn" onclick="calPlM(\''+m0.p.id+'\')">'+m0.p.ic+' '+esc(plantN(m0.p))+'</div>'
+      hm='<div class="bd-hk">🌼 '+L2("Cules principal","Main flow")+'</div><div class="bd-hn" onclick="calPlM(\''+m0.p.id+'\')">'+icoPl(m0.p)+' '+esc(plantN(m0.p))+'</div>'
         +'<div><span class="bg '+(s0.inPeak?"gg":"gy")+'">'+phLbl(s0)+'</span>'+adjB(s0)+'</div>'
         +'<div class="hv-ts" style="margin-top:6px;">🌸 '+dStr(s0.s)+' → '+dStr(s0.e)+' · 💯 '+dStr(s0.ps)+' – '+dStr(s0.pe)+'</div>'
         +(w?(function(){var q=foragQuality(m0.p,w);return'<div style="margin-top:6px;"><span class="bg '+q.cls+'">'+q.ic+' '+q.lbl+'</span> <span class="hv-ts">🌡️ '+showTemp(w.temp)+' · '+L2("optim","optimal")+' '+showTempRange(m0.p.nt[0],m0.p.nt[1])+'</span></div>';})():'')
@@ -93,9 +93,9 @@ function renderCalendar(){
     }else{var n0=nextM[0];
       ring='<div class="bd-ring off" style="--p:0"><div><b>'+(n0?n0.st.until:"–")+'</b><span>'+L2("zile până la","days until")+'</span></div></div>';
       hm='<div class="bd-hk">⏸️ '+L2("Fără cules principal","No main flow")+'</div>'
-        +(n0?'<div class="bd-hn" onclick="calPlM(\''+n0.p.id+'\')">⏭️ '+n0.p.ic+' '+esc(plantN(n0.p))+'</div><div class="hv-ts">'+(nextY?(yr+1)+' · ':'')+'🌸 '+dStr(n0.st.s)+' → '+dStr(n0.st.e)+'</div>':'');}
+        +(n0?'<div class="bd-hn" onclick="calPlM(\''+n0.p.id+'\')">⏭️ '+icoPl(n0.p)+' '+esc(plantN(n0.p))+'</div><div class="hv-ts">'+(nextY?(yr+1)+' · ':'')+'🌸 '+dStr(n0.st.s)+' → '+dStr(n0.st.e)+'</div>':'');}
     var card=function(x,ny){var st=x.st;
-      return'<div class="bd-k'+(x.p.cat==="main"?" mn":"")+(x.p.cat==="pri"?" pri":"")+'" onclick="calPlM(\''+x.p.id+'\')"><div class="bd-ki">'+x.p.ic+'</div>'
+      return'<div class="bd-k'+(x.p.cat==="main"?" mn":"")+(x.p.cat==="pri"?" pri":"")+'" onclick="calPlM(\''+x.p.id+'\')"><div class="bd-ki">'+icoPl(x.p,"ic-pl")+'</div>'
         +'<div class="bd-kn">'+esc(plantN(x.p))+(x.p.cat==="pri"?' ★':'')+'</div>'
         +'<div class="bd-kw">'+(st.inBloom?(st.inPeak?"💯 "+L2("nectar maxim","peak"):phLbl(st)):'⏳ '+L2("în","in")+' '+st.until+' '+t("hv_days"))+'</div>'
         +(st.inBloom?bar(st).replace(/<div class="cl-bar-l">[\s\S]*$/,''):'<div class="hv-ts">🌸 '+dStr(st.s)+(ny?' '+(yr+1):'')+'</div>')
@@ -126,7 +126,7 @@ window.calPlM=function(id){
   var span=st.e-st.s||1,pc=function(x){return Math.max(0,Math.min(100,(x-st.s)/span*100));};
   var ph={start:"🌱 "+L2("început de înflorire","bloom starting"),peak:"💯 "+L2("nectar maxim","peak nectar"),end:"🍂 "+L2("spre final","ending"),before:"⏳ "+L2("în","in")+" "+st.until+" "+t("hv_days"),after:"✔ "+L2("s-a terminat","over")}[st.phase];
   var obs=(plAdjModel(yr).cur||[]).filter(function(c){return c.p.id===id;});
-  openM('<div class="mt">'+p.ic+' '+esc(plantN(p))+'</div><div class="hv-ts"><i>'+esc(p.lat)+'</i> · '+(p.cat==="main"?L2("cules principal","main flow"):p.cat==="pri"?"★ "+L2("secundar prioritar","priority secondary"):L2("secundar","secondary"))+'</div>'
+  openM('<div class="mt">'+icoPl(p)+' '+esc(plantN(p))+'</div><div class="hv-ts"><i>'+esc(p.lat)+'</i> · '+(p.cat==="main"?L2("cules principal","main flow"):p.cat==="pri"?"★ "+L2("secundar prioritar","priority secondary"):L2("secundar","secondary"))+'</div>'
     +'<div style="margin:10px 0 4px;"><span class="bg '+(st.inPeak?"gg":"gy")+'">'+ph+'</span>'+(st.adj?' <span class="bg '+(st.adj<0?"gg":"gb")+'">'+(st.own?"👀 ":"↻ ")+(st.adj>0?"+":"")+st.adj+' '+L2("zile","days")+'</span>':'')+'</div>'
     +'<div class="cl-bar"><i class="pk" style="left:'+pc(st.ps)+'%;width:'+(pc(st.pe)-pc(st.ps))+'%"></i>'+(st.inBloom?'<b style="left:'+pc(cd)+'%"></b>':'')+'</div>'
     +'<div class="cl-bar-l"><span>'+dS(st.s)+'</span><span>💯 '+dS(st.ps)+' – '+dS(st.pe)+'</span><span>'+dS(st.e)+'</span></div>'
@@ -167,7 +167,7 @@ window.bloomObsPrev=function(){
   var dv=plObsDev({plant:p.id,phase:ph,date:d});
   var y=parseInt(d.slice(0,4)),base=ph==="peak"?plDoy(y,p.pk[0],p.pk[1],getLatOffset()):plDoy(y,p.b[0],p.b[1],getLatOffset());
   var bd=new Date(y,0,base);
-  el.innerHTML=p.ic+' <b>'+esc(plantN(p))+'</b> — '+L2("calendarul spunea","the calendar said")+' '+bd.getDate()+'.'+String(bd.getMonth()+1).padStart(2,"0")
+  el.innerHTML=icoPl(p)+' <b>'+esc(plantN(p))+'</b> — '+L2("calendarul spunea","the calendar said")+' '+bd.getDate()+'.'+String(bd.getMonth()+1).padStart(2,"0")
     +' → '+(dv===0?'<b>'+L2("exact la timp","exactly on time")+'</b>':'<b>'+Math.abs(dv)+' '+L2("zile","days")+' '+(dv<0?L2("mai devreme","earlier"):L2("mai târziu","later"))+'</b>')
     +'<div class="hv-ts">'+L2("Plantele care urmează se mută și ele, cu atât mai mult cu cât sunt mai aproape în timp.","The plants that follow shift too — more the closer they are in time.")+'</div>';
 };

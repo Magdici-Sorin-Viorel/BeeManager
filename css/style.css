@@ -1726,8 +1726,9 @@ body.light .cs-o{background:rgba(0,0,0,.03);}body.light .cs-o b{background:rgba(
 .ic-fd{width:32px;height:32px;vertical-align:middle;}
 .fd-ico.sm .ic-fd{width:24px;height:24px;}
 .ic-in{width:1.35em;height:1.35em;}
+.ic-pl{width:44px;height:44px;}   /* plant picture in the big Calendar tiles */
 .ic-empty{text-align:center;padding:28px 14px;color:var(--mut);font-size:.9rem;line-height:1.45;}
-.ic-empty .ic{display:block;width:120px;height:120px;margin:0 auto 12px;}
+.ic-empty .ic{display:block;width:140px;height:140px;margin:0 auto 12px;}
 .ic-ib{width:24px;height:24px;vertical-align:middle;}
 .ic-e{width:1.25em;height:1.25em;vertical-align:-.26em;}
 .ic-hv{width:54px;height:54px;display:block;}

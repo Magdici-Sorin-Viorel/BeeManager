@@ -14,7 +14,7 @@
 // When you add a new file to the project, add it to the list below too.
 // When you change the list, bump the number in CACHE.
 
-var CACHE = "beemanager-v91";
+var CACHE = "beemanager-v93";
 
 var FILES = [
   "./",
@@ -72,7 +72,7 @@ var FILES = [
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
   // drawn icon pack (72 pictures)
-  "img/ico/gen_nod.webp",
+  "img/ico/gen_nod.webp","img/ico/flori_rapita.webp","img/ico/flori_salcam.webp","img/ico/flori_tei.webp","img/ico/flori_floarea.webp","img/ico/flori_cais.webp","img/ico/flori_piersic.webp","img/ico/flori_prun.webp","img/ico/flori_cires.webp","img/ico/flori_visin.webp","img/ico/flori_par.webp","img/ico/flori_mar.webp","img/ico/flori_gutui.webp","img/ico/flori_trifoi.webp","img/ico/flori_trifoih.webp","img/ico/flori_facelia.webp","img/ico/flori_lavanda.webp","img/ico/gol_stupi.webp","img/ico/gol_cules.webp","img/ico/gol_hranire.webp","img/ico/gol_tratamente.webp","img/ico/gol_pastorare.webp","img/ico/gol_calendar.webp","img/ico/gol_genealogie.webp","img/ico/gol_roiuri.webp","img/ico/gol_sugestii.webp","img/ico/gol_curs.webp","img/ico/gol_scan.webp","img/ico/gol_bun_venit.webp",
   "img/ico/meniu_stupi.webp",
   "img/ico/meniu_scan.webp",
   "img/ico/meniu_cules.webp",

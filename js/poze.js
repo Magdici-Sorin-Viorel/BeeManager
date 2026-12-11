@@ -11,6 +11,7 @@
 //
 //  To add a picture: put <id>.webp in img/ico/, add one line to POZE and its path to service-worker.js (FILES).
 //  To use it somewhere / move a place to another picture: change the third value of that place in POZE_LOC.
+//  Pages with no data: icoGol(place, message) shows a big gol_* picture above the message.
 //  Check before a release: /home/claude/poze/verifica.py (folder ⇄ POZE ⇄ service worker ⇄ POZE_LOC).
 //
 //  API (BM.poze, read-only): catalog() · locuri() · pt(place) · src(id) · are(place) · folosita(id)
@@ -92,7 +93,35 @@ var POZE={
   "stare_sub_hranire":"Cub de zahăr cu picătură",
   "stare_tratament":"Flacon de medicament",
   "stare_offline":"Nor tăiat",
-  "gen_nod":"Hexagon cu coroană"
+  "gen_nod":"Hexagon cu coroană",
+  "gol_stupi":"Pajiște cu un suport de stup și o albină care zboară spre el",
+  "gol_cules":"Borcan de miere gol cu lingură de miere",
+  "gol_hranire":"Hrănitor gol cu sac de zahăr",
+  "gol_tratamente":"Planșă de varroa curată sub lupă",
+  "gol_pastorare":"Remorcă goală pe drum spre un câmp înflorit",
+  "gol_calendar":"Creangă cu prima floare și o albină",
+  "gol_genealogie":"Matcă sub un arbore genealogic gol",
+  "gol_roiuri":"Ladă de nucleu goală cu capacul alături",
+  "gol_sugestii":"Carte închisă cu albină pe copertă",
+  "gol_curs":"Teanc de cartonașe cu albină",
+  "gol_scan":"Telefon îndreptat spre un stup",
+  "gol_bun_venit":"Albină care salută lângă stup, cu soare",
+  "flori_rapita":"Rapiță în floare",
+  "flori_salcam":"Ciorchine de flori de salcâm",
+  "flori_tei":"Flori de tei cu bractee",
+  "flori_floarea":"Floarea-soarelui",
+  "flori_cais":"Ramură de cais înflorită",
+  "flori_piersic":"Ramură de piersic, flori roz",
+  "flori_prun":"Ramură de prun, flori albe",
+  "flori_cires":"Ramură de cireș, flori pe codițe lungi",
+  "flori_visin":"Ramură de vișin înflorită",
+  "flori_par":"Ramură de păr, flori cu stamine roșii",
+  "flori_mar":"Ramură de măr, flori albe-roz",
+  "flori_gutui":"Floare mare de gutui",
+  "flori_trifoi":"Trifoi alb",
+  "flori_trifoih":"Trifoi hibrid",
+  "flori_facelia":"Facelia",
+  "flori_lavanda":"Lavandă"
 };
 var POZE_LOC={
   "meniu_stupi":["Meniu și titluri de pagini","Stupi","meniu_stupi"],
@@ -161,6 +190,34 @@ var POZE_LOC={
   "hrana_inlocuitor":["Hrănire","Înlocuitor de polen","hrana_inlocuitor"],
   "hrana_miere":["Hrănire","Miere","hrana_miere"],
   "hrana_altul":["Hrănire","Alt tip","hrana_altul"],
+  "gol_stupi":["Pagini goale","Stupi — niciun stup (după ce ai avut)","gol_stupi"],
+  "gol_cules":["Pagini goale","Cules — nicio extracție","gol_cules"],
+  "gol_hranire":["Pagini goale","Hrănire — niciun stup","gol_hranire"],
+  "gol_tratamente":["Pagini goale","Tratamente — niciun tratament","gol_tratamente"],
+  "gol_pastorare":["Pagini goale","Pastorare — nicio pastorare","gol_pastorare"],
+  "gol_calendar":["Pagini goale","Calendar — flora mea: nicio plantă găsită","gol_calendar"],
+  "gol_genealogie":["Pagini goale","Genealogie — nicio matcă","gol_genealogie"],
+  "gol_roiuri":["Pagini goale","Roiuri — niciun roi în formare","gol_roiuri"],
+  "gol_sugestii":["Pagini goale","Sugestii — nicio situație deosebită","gol_sugestii"],
+  "gol_curs":["Pagini goale","Curs — gata pe azi","gol_curs"],
+  "gol_scan":["Pagini goale","Scanare — fără acces la cameră","gol_scan"],
+  "gol_bun_venit":["Pagini goale","Bun venit — prima deschidere, fără stupi","gol_bun_venit"],
+  "flori_rapita":["Plantele din Calendar","Rapiță","flori_rapita"],
+  "flori_salcam":["Plantele din Calendar","Salcâm","flori_salcam"],
+  "flori_tei":["Plantele din Calendar","Tei","flori_tei"],
+  "flori_floarea":["Plantele din Calendar","Floarea-soarelui","flori_floarea"],
+  "flori_cais":["Plantele din Calendar","Cais","flori_cais"],
+  "flori_piersic":["Plantele din Calendar","Piersic","flori_piersic"],
+  "flori_prun":["Plantele din Calendar","Prun","flori_prun"],
+  "flori_cires":["Plantele din Calendar","Cireș","flori_cires"],
+  "flori_visin":["Plantele din Calendar","Vișin","flori_visin"],
+  "flori_par":["Plantele din Calendar","Păr","flori_par"],
+  "flori_mar":["Plantele din Calendar","Măr (pomi fructiferi)","flori_mar"],
+  "flori_gutui":["Plantele din Calendar","Gutui","flori_gutui"],
+  "flori_trifoi":["Plantele din Calendar","Trifoi alb","flori_trifoi"],
+  "flori_trifoih":["Plantele din Calendar","Trifoi hibrid","flori_trifoih"],
+  "flori_facelia":["Plantele din Calendar","Facelia","flori_facelia"],
+  "flori_lavanda":["Plantele din Calendar","Lavandă (levănțică)","flori_lavanda"],
   "gen_nod":["Genealogie","Căsuța unei mătci în arbore","gen_nod"],
   "emoji:🏠":["În locul emoji-urilor, în toată aplicația","🏠  stup","meniu_stupi"],
   "emoji:🐝":["În locul emoji-urilor, în toată aplicația","🐝  albină","curs_bio"],
@@ -252,6 +309,16 @@ if(typeof document!=="undefined"){
     _icoBad={};[].slice.call(document.querySelectorAll("img.ic[data-try]")).forEach(function(im){im.setAttribute("data-try","0");im.src=(im.getAttribute("data-src0")||im.src).split("?")[0]+"?c="+Date.now();});
   });
 }
+// ── Empty pages ──
+// A page with no data yet shows a big picture above its message (place "gol_*" in POZE_LOC).
+// No picture (POZE_ON=false, missing file) → the message as before, in its old box (cls), with its old emoji (emo).
+function icoGol(loc,msg,cls,emo){
+  var im=ico(loc,"");
+  return im?'<div class="ic-empty">'+im+'<div>'+msg+'</div></div>':'<div class="'+(cls||"al ali")+'">'+(emo?emo+" ":"")+msg+'</div>';
+}
+// ── Honey plants (Calendar, Flora mea, Cules, plan) ──
+// Each plant of js/plants.js can have its own picture: place "flori_<plant id>". Until it has one, its emoji (p.ic) stays.
+function icoPl(p,cls){return p?ico("flori_"+p.id,p.ic||"🌼",cls||"ic-in"):"";}
 // page id (nav.js) → menu place
 var ICO_PG={hives:"stupi",treatments:"tratamente",settings:"setari"};
 function icoPg(id,fa,cls){return ico("meniu_"+(ICO_PG[id]||id),'<i class="fas '+fa+'"'+(cls==="ic-h2"?' style="color:var(--gold)"':'')+'></i>',cls||"ic-nav");}

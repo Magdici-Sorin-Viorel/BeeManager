@@ -62,7 +62,7 @@ function renderPastorage(){
       +'<div class="ps-rb"><button class="btn sm gh fd-ib" onclick="pastorM(\''+p.id+'\')" aria-label="Editează">✏️</button><button class="btn sm gh fd-ib" onclick="delPast(\''+p.id+'\')" aria-label="Șterge">🗑️</button></div></div>';
   }).join("");
   var nowBody=(act.length?'<div class="fd-sec-h"><span>🚚 Plecați acum <span class="bg gy">'+act.length+'</span></span></div>'+actH
-      :'<div class="al ali">Niciun stup în pastorare acum. Apasă «🚚 Plec în pastorare», bifezi stupii, locația și culesul.</div>')
+      :icoGol("gol_pastorare","Niciun stup în pastorare acum. Apasă «🚚 Plec în pastorare», bifezi stupii, locația și culesul."))
     +(future.length?'<div class="fd-sec-h"><span>🗓️ Plecări planificate <span class="bg gy">'+future.length+'</span></span></div>'+futH:'');
   // ── tab „Istoric”: finished trips, grouped by month, compact rows (tap → details)
   var mNames=["Ianuarie","Februarie","Martie","Aprilie","Mai","Iunie","Iulie","August","Septembrie","Octombrie","Noiembrie","Decembrie"];
