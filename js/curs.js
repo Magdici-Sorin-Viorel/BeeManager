@@ -78,13 +78,15 @@ var CURS=(function(){
     save(false);
   }
   function stat(){
-    var c=cfg(),td=todayISO(),ix=idx(),t={},tot={n:all().length,vazute:0,stiute:0,azi:0,maine:0,gresite:0};
-    all().forEach(function(q){if(!t[q[1]])t[q[1]]={n:0,vazute:0,stiute:0};t[q[1]].n++;});
+    var c=cfg(),td=todayISO(),ix=idx(),t={},tot={n:all().length,vazute:0,corecte:0,stiute:0,azi:0,maine:0,gresite:0,rOk:0,rGr:0};
+    all().forEach(function(q){if(!t[q[1]])t[q[1]]={n:0,vazute:0,corecte:0,stiute:0};t[q[1]].n++;});
     Object.keys(c.st).forEach(function(id){
       var q=ix[id],s=c.st[id];if(!q)return;
       tot.vazute++;t[q[1]].vazute++;
       if(s[0]>=3){tot.stiute++;t[q[1]].stiute++;}
-      if(s[0]===0)tot.gresite++;
+      // box 0 = last answer wrong; box 1+ = last answer right
+      if(s[0]===0)tot.gresite++;else{tot.corecte++;t[q[1]].corecte++;}
+      tot.rOk+=s[2]||0;tot.rGr+=s[3]||0;
       if(s[1]<=td)tot.azi++;else if(s[1]===devAdd(td,1))tot.maine++;
     });
     var ser=c.serie.n;if(c.serie.last!==td&&c.serie.last!==devAdd(td,-1))ser=0;
@@ -150,7 +152,7 @@ function csGataHTML(z){
   return'<div class="c cs-card" style="text-align:center;"><div style="font-size:2.2rem;">'+(p>=80?"🏆":p>=50?"👍":"💪")+'</div>'
     +'<div class="cs-q" style="margin:6px 0 4px;">Gata pe azi</div>'
     +'<p class="bk-p" style="margin:0 0 12px;">'+z.ok+' corecte din '+tot+' ('+p+' %)'+(z.gr?' · cele '+z.gr+' greșite revin mâine':'')+'</p>'
-    +'<div class="cs-kpi"><div><b>'+st.serie+'</b><span>zile la rând</span></div><div><b>'+st.tot.vazute+'</b><span>văzute din '+st.tot.n+'</span></div><div><b>'+st.tot.stiute+'</b><span>știute bine</span></div></div>'
+    +'<div class="cs-kpi"><div><b>'+st.serie+'</b><span>zile la rând</span></div><div><b>'+st.tot.vazute+'</b><span>văzute din '+st.tot.n+'</span></div><div><b>'+st.tot.corecte+'</b><span>răspunse corect</span></div><div><b>'+st.tot.stiute+'</b><span>știute bine</span></div></div>'
     +'<div class="br" style="justify-content:center;margin-top:14px;"><button class="btn" onclick="csInca()">Încă 10 întrebări</button><button class="btn gh" onclick="csTab(\'prog\')">Vezi progresul</button></div></div>';
 }
 window.csInca=function(){if(!BM.curs.inca(10))toast("Nu mai sunt întrebări pentru azi","✓");_csCur=null;renderCurs();};
@@ -158,13 +160,14 @@ window.csInca=function(){if(!BM.curs.inca(10))toast("Nu mai sunt întrebări pen
 function csProgHTML(){
   var st=BM.curs.stat(),c=BM.curs.setari(),t=st.tot;
   var h='<div class="c" style="margin-bottom:12px;"><div class="ct">📈 Unde ești</div>'
-    +'<div class="cs-kpi"><div><b>'+t.vazute+'</b><span>văzute din '+t.n+'</span></div><div><b>'+t.stiute+'</b><span>știute bine</span></div><div><b>'+t.azi+'</b><span>de repetat azi</span></div><div><b>'+st.serie+'</b><span>zile la rând</span></div></div>'
-    +'<p class="hv-ts" style="margin:10px 0 0;">„Știută bine” = ai răspuns corect de cel puțin 3 ori la rând; revine tot mai rar (la o lună, la 3 luni, la 6 luni).</p></div>';
+    +'<div class="cs-kpi"><div><b>'+t.vazute+'</b><span>văzute din '+t.n+'</span></div><div><b>'+t.corecte+'</b><span>răspunse corect</span></div><div><b>'+t.gresite+'</b><span>greșite, de reluat</span></div><div><b>'+t.stiute+'</b><span>știute bine</span></div><div><b>'+t.azi+'</b><span>de repetat azi</span></div><div><b>'+st.serie+'</b><span>zile la rând</span></div></div>'
+    +'<p class="hv-ts" style="margin:10px 0 0;">În total ai dat <b>'+t.rOk+'</b> răspunsuri corecte și <b>'+t.rGr+'</b> greșite.</p>'
+    +'<p class="hv-ts" style="margin:6px 0 0;">„Răspunsă corect” = ultima dată ai răspuns bine. „Știută bine” = ai răspuns corect de 3 ori la rând, în zile diferite (durează cel puțin 10 zile); apoi revine tot mai rar (la o lună, la 3 luni, la 6 luni).</p></div>';
   h+='<div class="c" style="margin-bottom:12px;"><div class="ct">Pe capitole</div>';
   Object.keys(CS_TEME).forEach(function(k){
     var x=st.teme[k];if(!x)return;
-    h+='<div class="cs-th"><div class="cs-thh"><span>'+csIco(k)+' '+esc(CS_TEME[k][1])+'</span><span>'+x.stiute+' știute · '+x.vazute+' văzute · '+x.n+'</span></div>'
-      +'<div class="cs-bar two"><i style="width:'+Math.round(100*x.vazute/x.n)+'%"></i><u style="width:'+Math.round(100*x.stiute/x.n)+'%"></u></div></div>';
+    h+='<div class="cs-th"><div class="cs-thh"><span>'+csIco(k)+' '+esc(CS_TEME[k][1])+'</span><span>'+x.corecte+' corecte · '+x.vazute+' văzute din '+x.n+'</span></div>'
+      +'<div class="cs-bar two"><i style="width:'+Math.round(100*x.vazute/x.n)+'%"></i><u style="width:'+Math.round(100*x.corecte/x.n)+'%"></u></div></div>';
   });
   h+='</div>';
   var fl=Object.keys(c.flag).filter(function(id){return BM.curs.intrebare(id);});
@@ -191,7 +194,7 @@ function csTotHTML(){
     +'<p class="hv-ts" style="margin:0 0 8px;">Apasă pe o întrebare ca să vezi răspunsul și explicația.</p><div class="td-list">';
   BM.curs.intrebari().forEach(function(q){
     if(q[1]!==_csTema)return;var s=c.st[q[0]];
-    h+='<div class="td-it cs-row" onclick="csShow(\''+q[0]+'\')"><div class="td-b"><div class="td-tx">'+esc(q[2])+'</div><div class="td-i">'+(!s?"încă nevăzută":s[0]>=3?"✓ știută bine":s[0]===0?"✗ greșită ultima dată":"în învățare")+(c.flag[q[0]]?" · ⚑":"")+'</div></div></div>';
+    h+='<div class="td-it cs-row" onclick="csShow(\''+q[0]+'\')"><div class="td-b"><div class="td-tx">'+esc(q[2])+'</div><div class="td-i">'+(!s?"încă nevăzută":(s[0]>=3?"✓ știută bine":s[0]===0?"✗ greșită ultima dată":"✓ corectă ultima dată")+" · "+(s[2]||0)+" corecte, "+(s[3]||0)+" greșite")+(c.flag[q[0]]?" · ⚑":"")+'</div></div></div>';
   });
   return h+'</div>';
 }
@@ -216,5 +219,5 @@ function csCardHTML(){
     +'<div class="fg" style="margin-bottom:12px;"><label>Întrebări pe zi</label><select onchange="csSetN(this.value)">'+[10,20,30,40].map(function(n){return'<option value="'+n+'"'+(c.n===n?" selected":"")+'>'+n+'</option>';}).join("")+'</select></div>'
     +(on?'<button class="btn" style="margin-bottom:10px;" onclick="go(\'curs\')">Deschide Cursul</button> ':'')
     +(st.tot.vazute?'<button class="btn gh" style="margin-bottom:10px;" onclick="csResetAsk()">↺ Ia-o de la capăt</button>':'')
-    +'<p class="hv-ts" style="margin:0;">'+st.tot.n+' întrebări · '+st.tot.vazute+' văzute · '+st.tot.stiute+' știute bine</p></div>';
+    +'<p class="hv-ts" style="margin:0;">'+st.tot.n+' întrebări · '+st.tot.vazute+' văzute · '+st.tot.corecte+' răspunse corect · '+st.tot.stiute+' știute bine</p></div>';
 }

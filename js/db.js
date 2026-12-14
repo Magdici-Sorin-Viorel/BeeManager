@@ -92,11 +92,11 @@ window.addEventListener("pagehide",function(){dbFlush();});
 // start: pick the newest copy (database vs localStorage mirror), migrate the old one if needed.
 // Resolves with the data to use (or null = use what load() read from localStorage).
 function dbInit(lsData){
-  var lsAt=lsData&&lsData.settings&&lsData.settings.savedAt||0,hasLs=!!(lsData&&(lsData.hives||[]).length+(lsData.inspections||[]).length);
+  var lsAt=lsData&&lsData.settings&&lsData.settings.savedAt||0,hasLs=!!(lsData&&((lsData.hives||[]).length+(lsData.inspections||[]).length||lsAt));   // a saved copy counts even with no hives yet (course progress, settings)
   return dbReadAll().then(function(db){
     var dbAt=db.savedAt||0,hasDb=DB_TABLES.some(function(t){return(db[t]||[]).length;})||!!db.settings;
     if(!hasDb){_db.pending=true;return null;}                     // first run with the database: localStorage → db (written by the first flush)
-    if(hasLs&&lsAt>dbAt+1000){_db.pending=true;return null;}      // localStorage copy is newer (written by an older app version) → it wins, db is refreshed
+    if(hasLs&&lsAt>dbAt){_db.pending=true;return null;}      // localStorage copy is newer (written by an older app version) → it wins, db is refreshed
     var out={};DB_TABLES.forEach(function(t){out[t]=db[t]||[];});DB_META.forEach(function(k){if(db[k]!==undefined)out[k]=db[k];});
     // the database copy is used as it is → remember what is in it, so the first save writes only what changed
     try{var sg=dbSigsOf(out);DB_META.forEach(function(k){if(db[k]!==undefined)sg.m[k]=dbSig(JSON.stringify(db[k]));});_db.sig=sg;_db.last=dbAt;}catch(e){_db.sig=null;}
