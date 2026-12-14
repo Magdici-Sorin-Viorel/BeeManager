@@ -63,9 +63,9 @@ function flManRowsHTML(){
     .sort(function(a,b){return plDoy(yr,a.b[0],a.b[1],0)-plDoy(yr,b.b[0],b.b[1],0);});
   if(!l.length)return icoGol("gol_calendar","Nicio plantă găsită.");
   return l.map(function(p){var mine=flIsMine(p,c),s=plDoy(yr,p.b[0],p.b[1],c.off),e=plDoy(yr,p.b[2],p.b[3],c.off);
-    return'<div class="fl-row'+(mine?" on":"")+'"><button class="fl-star" aria-label="'+(mine?"Scoate din flora mea":"Pune în flora mea")+'" onclick="flToggle(\''+p.id+'\')">'+(mine?"★":"☆")+'</button>'
+    return'<div class="fl-row'+(mine?" on":"")+'"><button class="fl-star" aria-label="'+(mine?"Scoate din flora mea":"Pune în flora mea")+'" onclick="flToggle(\''+p.id+'\')">'+(mine?ico("flora_mea_da","★"):ico("flora_mea_nu","☆"))+'</button>'
       +'<div class="fl-rb" role="button" onclick="flEditM(\''+p.id+'\')"><b>'+icoPl(p)+' '+esc(plantN(p))+(p.cat==="main"?' <span class="bg gy">cules principal</span>':'')+(p.custom?' <span class="bg gb">a mea</span>':p.edited&&(p.b!==undefined)&&flIsEdited(p)?' <span class="bg gb">modificată</span>':'')+'</b>'
-      +'<span>🌸 '+flDM(yr,s)+' – '+flDM(yr,e)+' · 🍯'+"●".repeat(p.nec||0)+"○".repeat(3-(p.nec||0))+' · '+(p.zn||"cdm").split("").map(function(k){return FL_RELIEF[k]?FL_RELIEF[k].ic:"";}).join("")+'</span></div>'
+      +'<span>🌸 '+flDM(yr,s)+' – '+flDM(yr,e)+' · '+(icoVal("nectar",p.nec)||'🍯'+"●".repeat(p.nec||0)+"○".repeat(3-(p.nec||0)))+' · '+(p.zn||"cdm").split("").map(function(k){return FL_RELIEF[k]?FL_RELIEF[k].ic:"";}).join("")+'</span></div>'
       +'<span class="hv-arr">✏️</span></div>';}).join("");
 }
 function flIsEdited(p){var r=BM.tabel("flora").rand(p.id);return !!r&&Object.keys(r).some(function(k){return k!=="id"&&k!=="mine"&&k!=="hide"&&k!=="custom";});}

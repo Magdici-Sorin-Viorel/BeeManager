@@ -5,6 +5,12 @@
   // Works only when the app is served from a site (https or localhost),
   // not when opened directly as a file (file://)
   if(!("serviceWorker" in navigator)||location.protocol==="file:")return;
+  // the Android app carries its files inside: no service worker there (it would keep old files after an update)
+  if(typeof natOn==="function"&&natOn()){
+    navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});
+    if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});}).catch(function(){});
+    return;
+  }
 
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("service-worker.js").catch(function(e){

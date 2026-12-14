@@ -31,6 +31,7 @@ function initWith(dbData){
   }
   buildNav();
   go(pageFromHash());
+  if(typeof natStart==="function")natStart();   // the Android app: notifications, automatic copies, back button (nativ.js)
   if(typeof qrFromUrl==="function")qrFromUrl();   // opened from a hive QR code (…/?stup=ID)
   // Desktop: hamburger button toggles sidebar
   var bgr=document.getElementById("bgr");

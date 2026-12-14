@@ -306,7 +306,9 @@ function genScoreCls(s){return s==null?"na":s>=75?"hi":s>=50?"mid":"lo";}
 function genScoreBadge(s){return'<span class="gs-b '+genScoreCls(s)+'">⭐ '+(s==null?"—":s)+'</span>';}
 // Line chart: queen generations in columns
 function genChartSVG(l,M){
-  var PIC=icoOn()&&POZEDB.src(POZEDB.pt("gen_nod")),W=PIC?84:58,H=38,GX=12,GY=7,TOP=20,rows=0,maxD=0,pos={},TX=PIC?34+(W-34)/2:W/2;   // drawn icon pack: a crowned honeycomb cell in each queen's box
+  // pictures (poze.js): a badge for the state of each queen, small marks for stop / origin, a medal and arrows for the score
+  var GP=function(pl){return icoOn()&&POZEDB.src(POZEDB.pt(pl));},PICS=!!GP("gen_activa");
+  var PIC=PICS||(icoOn()&&POZEDB.src(POZEDB.pt("gen_nod"))),W=PIC?84:58,H=38,GX=12,GY=7,TOP=20,rows=0,maxD=0,pos={},TX=PIC?34+(W-34)/2:W/2;   // drawn icon pack: a crowned honeycomb cell in each queen's box
   (function lay(n,d){maxD=Math.max(maxD,d);var ch=M.kids[n.id]||[];
     if(!ch.length){pos[n.id]={d:d,y:rows++};return pos[n.id].y;}
     var ys=ch.map(function(c){return lay(c,d+1);});pos[n.id]={d:d,y:(ys[0]+ys[ys.length-1])/2};return pos[n.id].y;})(l.r,0);
@@ -324,9 +326,23 @@ function genChartSVG(l,M){
     var ms=n.parent&&M.byId[n.parent]&&!M.byId[n.parent].pseudo?(M.S[n.parent]||{}).score:null;
     var tr=sc!=null&&ms!=null?(sc>ms+2?" ▲":sc<ms-2?" ▼":" ="):"";
     var l2=off?(n.h.closed.reason==="unit"?"🔗":"✕"):n.pseudo?"🐝":"⭐"+(sc==null?"—":sc)+tr;
+    var img=function(u,x,y,sz,op){return u?'<image href="'+u+'" x="'+x+'" y="'+y+'" width="'+sz+'" height="'+sz+'"'+(op?' opacity="'+op+'"':'')+'/>':'';};
     s+='<g class="gen-nd '+cls+(stop?" stop":"")+'" onclick="genCard(\''+n.id+'\')" transform="translate('+X(n.id)+','+Y(n.id)+')">'
-      +'<rect width="'+W+'" height="'+H+'" rx="8" style="stroke:'+(stop?"var(--danger)":l.color)+';fill:'+(off?"rgba(128,128,128,.12)":old?l.color+"14":l.color+"33")+'"/>'
-      +(PIC?'<image href="'+PIC+'" x="4" y="4" width="30" height="30"'+(off?' opacity=".35"':old?' opacity=".6"':'')+'/>':'')
+      +'<rect width="'+W+'" height="'+H+'" rx="8" style="stroke:'+(stop?"var(--danger)":l.color)+';fill:'+(off?"rgba(128,128,128,.12)":old?l.color+"14":l.color+"33")+'"/>';
+    if(PICS){
+      var st=off?(n.h.closed.reason==="unit"?"gen_unit":"gen_esuat"):n.pseudo?"gen_roi":old?"gen_veche":"gen_activa";
+      var why=n===l.r&&!n.pseudo&&typeof qRootWhy==="function"?qRootWhy(q):"";
+      s+=img(GP(st),4,4,30,off?".55":"")
+        +(old&&!off?img(GP("gen_veche_ceas"),22,20,15):"")   // an old (replaced) queen: same picture, a small hourglass on it
+        +(why==="bought"?img(GP("gen_cumparata"),-5,-5,17):why==="natural"?img(GP("gen_roi_gasit"),-5,-5,17):"")
+        +(q&&q.lineStop?img(GP("gen_oprita"),W-13,-5,17):"")
+        +'<text x="'+TX+'" y="15" text-anchor="middle" class="gen-t1">'+esc(genShort(n.h))+'</text>';
+      if(off||n.pseudo)s+='<text x="'+TX+'" y="30" text-anchor="middle" class="gen-t3">'+(off?(n.h.closed.reason==="unit"?L2("unit","merged"):L2("eșuat","failed")):L2("roi","nuc"))+'</text>';
+      else{var tx=sc==null?"—":String(sc),tw=tx.length*7,ar=tr===" ▲"?"gen_sus":tr===" ▼"?"gen_jos":"",tot=13+2+tw+(ar?13:0),x0=TX-tot/2;
+        s+=img(GP("gen_nota"),x0,20,13)+'<text x="'+(x0+15)+'" y="30" class="gen-t3 '+genScoreCls(sc)+'">'+tx+'</text>'+(ar?img(GP(ar),x0+15+tw+2,20,11):"");}
+      s+='</g>';return;
+    }
+    s+=(PIC?'<image href="'+PIC+'" x="4" y="4" width="30" height="30"'+(off?' opacity=".35"':old?' opacity=".6"':'')+'/>':'')
       +'<text x="'+TX+'" y="15" text-anchor="middle" class="gen-t1">'+esc(genShort(n.h))+(q&&q.lineStop?" ⛔":"")+'</text>'
       +'<text x="'+TX+'" y="30" text-anchor="middle" class="gen-t3 '+(n.pseudo||off?"":genScoreCls(sc))+(tr===" ▼"?" dn":tr===" ▲"?" up":"")+'">'+esc(l2)+'</text></g>';
   });
@@ -334,7 +350,7 @@ function genChartSVG(l,M){
 }
 function genLineCardHTML(l,M){
   return'<div class="c gen-line" style="border-left:4px solid '+l.color+'">'
-    +'<div class="gen-lh"><span class="gen-dot" style="background:'+l.color+'"></span><b class="qc-big">'+esc(genLineName(l))+'</b> <span class="hv-ts">'+esc(genLineSub(l))+'</span> '+(l.score!=null?genScoreBadge(l.score):'')
+    +'<div class="gen-lh"><span class="gen-dot" style="background:'+l.color+'"></span>'+ico("gen_linie","","ic-in")+'<b class="qc-big">'+esc(genLineName(l))+'</b> <span class="hv-ts">'+esc(genLineSub(l))+'</span> '+(l.score!=null?genScoreBadge(l.score):'')
     +' <span class="hv-ts">· '+l.mem.length+' '+(l.mem.length===1?L2("regină","queen"):L2("regine","queens"))+' ('+l.active+' '+L2("acum","now")+')</span></div>'
     +'<div class="hv-ts">'+genRootLblQ(l.r)+'</div>'
     +'<div class="gen-chart">'+genChartSVG(l,M)+'</div></div>';
@@ -410,11 +426,13 @@ function renderGenealogy(){
 // explanation of the tree / score (shown on demand)
 function GEN_INFO_HTML(){return '<div class="al ali tv-info" style="margin-top:8px;">ℹ️ '+L2("Arborele e pe <b>regine</b>, nu pe stupi: numărul stupului rămâne, dar când îi pui o regină cumpărată pornește o linie nouă, iar urmașii reginei vechi rămân în linia ei. <b>⭐ Nota (1–100) pe fiecare an</b>, din inspecțiile cât regina a fost în stup: 🍯 miere (kg extrase, față de cel mai bun stup din același an; fără extracții în acel an → rame căpăcite) · 😊 blândețe (agresivitate 1 → 100, 5 → 0) · 🐝 fără roire (0% inspecții cu botci → 100) · 🥚 puiet (rame cu puiet aprilie–august, față de cel mai bun) · 🌤️ adaptare la vreme (cu câte rame de albine intră în iarnă: 3 → 0, 9+ → 100, plus cât de plin de puiet e cuibul la primul cules, față de cel mai bun) · 🩺 sănătate (inspecții fără boli notate și cât varroa a avut față de stupul cu cei mai mulți). Ponderile le alegi tu sus, la „Ce contează pentru mine”. Lipsește ceva → se împarte pe rest. O regină care a stat doar o parte din sezon nu e judecată la miere pe acel an.","The tree is on <b>queens</b>, not hives: the hive number stays, but a purchased queen starts a new line while the old queen's descendants stay in hers. <b>⭐ Score (1–100) per year</b>, from inspections while the queen was in the hive: 🍯 honey 40% (peak capped super frames vs. the best that year) · 😊 gentleness 20% · 🐝 swarming 20% (% inspections with cells) · ❄️ wintering 20% (frames of bees going into winter: 3 → 0, 9+ → 100). Missing parts are spread over the rest.")+'</div>';}
 // Queen detail sheet
+// the honeycomb box with the hive number, at the top of a queen's card (fallback: the old emoji)
+function genHex(place,txt,emo){return icoTxt(place,txt,46)||emo+' ';}
 window.genCard=function(id){
   var M=genModel(),n=M.byId[id];if(!n)return;
   var h=n.h,l=M.lineOf[id],col=l?l.color:"#888";
   if(n.pseudo){
-    openM('<div class="mt">🐝 '+esc(h.name)+' '+genStatusBadge(h)+'</div>'
+    openM('<div class="mt">'+genHex("gen_card_roi",genShort(h),"🐝")+esc(h.name)+' '+genStatusBadge(h)+'</div>'
       +(l?'<div class="gen-cl" style="border-color:'+col+'"><span class="gen-dot" style="background:'+col+'"></span><b>'+esc(genLineName(l))+'</b></div>':'')
       +'<div class="hv-ts" style="margin-bottom:10px;">'+L2("Roi în formare — regina se crește din ouăle reginei","Nuc in progress — the queen is raised from the eggs of")+' '+(n.parent&&M.byId[n.parent]?'<b>'+esc(qLabel(M.byId[n.parent].q))+'</b>':'—')+' · '+L2("început","started")+' '+devFmt(h.nuc.start)+'</div>'
       +'<div class="br"><button class="btn gh" onclick="closeM()">'+L2("Închide","Close")+'</button></div>');
@@ -426,7 +444,7 @@ window.genCard=function(id){
   var kids=M.kids[id]||[],desc=0;(function cnt(x){(M.kids[x.id]||[]).forEach(function(c){desc++;cnt(c);});})(n);
   var m=qMother(q),k=qOrigIdx(q.orig),to=qTo(q);
   var how=!m?genRootLblQ(n)
-    :k===5||m.hive===q.hive?'🔄 '+L2("Schimbare naturală în stup — fiica reginei","Natural replacement in the hive — daughter of")+' '+esc(qLabel(m))
+    :k===5||m.hive===q.hive?ico("gen_naturala","🔄","ic-e")+' '+L2("Schimbare naturală în stup — fiica reginei","Natural replacement in the hive — daughter of")+' '+esc(qLabel(m))
     :'🐝 '+L2("Crescută din ouăle reginei","Raised from the eggs of")+' '+esc(qLabel(m))+' ('+esc((genFind(m.hive)||{}).name||"—")+')';
   var others=qHiveQs(q.hive).filter(function(x){return x!==q;});
   var yrs=Object.keys(s.yrs||{}).sort();
@@ -434,7 +452,7 @@ window.genCard=function(id){
     +yrs.map(function(y){var Y=s.yrs[y],c=Y.c||{};
       return'<tr><td>'+y+'</td><td>'+genScoreBadge(Y.score)+'</td><td>'+(c.honey!=null?c.honey:'—')+'</td><td>'+(Y.kg?'<b>'+Y.kg+'</b>':'—')+'</td><td>'+(c.gentle!=null?c.gentle:'—')+'</td><td>'+(c.swarm!=null?c.swarm:'—')+'</td><td>'+(c.brood!=null?c.brood:'—')+'</td><td>'+(c.winter!=null?c.winter+(Y.win!=null?'<small> ('+Y.win+'r)</small>':''):'—')+'</td><td>'+(c.health!=null?c.health:'—')+'</td></tr>';}).join("")+'</table>'
     :'<div class="hv-ts">'+L2("Nicio inspecție încă în perioada acestei regine.","No inspections yet during this queen's time.")+'</div>';
-  openM('<div class="mt">👑 '+esc(qCode(q).code)+' · G'+(chain.length-1)+' '+genScoreBadge(s.score)+'</div>'
+  openM('<div class="mt">'+genHex(!m?"gen_card_radacina":to?"gen_card_veche":"gen_card_activa",genShort(h),"👑")+esc(qCode(q).code)+' · G'+(chain.length-1)+' '+genScoreBadge(s.score)+'</div>'
     +(l?'<div class="gen-cl" style="border-color:'+col+'"><span class="gen-dot" style="background:'+col+'"></span><b>'+esc(genLineName(l))+'</b> · '+esc(q.race||"—")+' · '+L2("generația","generation")+' '+(chain.length-1)+' · '+esc(h.name)+'</div>':'')
     +'<div class="gen-path">'+chain.map(function(x){return'<span class="gen-pp'+(x.id===id?" me":"")+'" style="border-color:'+col+'" onclick="genCard(\''+x.id+'\')">'+esc(x.pseudo?genShort(x.h):qLabelS(x.q))+'</span>';}).join('<span class="gen-ar">→</span>')+'</div>'
     +'<div class="hv-ts" style="margin:6px 0 10px;">'+how+'</div>'

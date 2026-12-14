@@ -101,7 +101,7 @@ function inspCardHTML(i,showHiveName){
     +'<span class="bg gb">🐝 '+(i.popPct||"?")+'%</span>'+(i.boala?'<span class="bg gr">🩺 semne de boală</span>':'')+(i.furt?'<span class="bg gr">⚔️ furtișag</span>':'')+'</div>'
     +'<div style="font-size:.78rem;">'+t("insp_brood")+': <b>'+(i.fB||0)+'</b> · '+t("insp_honey")+': <b>'+inspFood(i)+'</b></div>')
     +(i.weight&&i.weight.kg?'<div style="font-size:.78rem;margin-top:3px;">⚖️ '+weighTxt(i)+'</div>':'')
-    +(i.botci?'<div class="al alw" style="padding:4px 8px;margin:4px 0;font-size:.75rem;">🐛 '+i.botciN+' · '+(i.botciS||"")+(i.botciF?" — "+i.botciF:"")+'</div>':"")
+    +(i.botci?'<div class="al alw" style="padding:4px 8px;margin:4px 0;font-size:.75rem;">🥜 '+i.botciN+' · '+(i.botciS||"")+(i.botciF?" — "+i.botciF:"")+'</div>':"")
     +'<div style="font-size:.78rem;">🦠 '+((i.diseases||[]).join(", ")||"—")+'</div>'
     +(i.postTr&&i.postTrEff?'<div style="font-size:.73rem;margin-top:3px;"><span class="bg gb" style="font-size:.65rem;">🔬 '+t("insp_post_tr_t")+'</span> <span class="bg '+(i.postTrEff&&i.postTrEff.indexOf("90")>=0?"gg":i.postTrEff&&i.postTrEff.indexOf("60")>=0?"gy":"gr")+'" style="font-size:.65rem;">📈 '+i.postTrEff+'</span>'+(i.postTrVarroa!==null&&i.postTrVarroa!==undefined?' <span class="bg" style="font-size:.63rem;background:rgba(255,255,255,.08);">🕷️ '+i.postTrVarroa+'/24h</span>':"")+'</div>':"")
     +(i.calcBrood?(function(){var w=devWorker(i.date,{egg:i.eggs,larva:i.larvae,capped:i.capped});return w?'<div style="font-size:.76rem;margin-top:3px;">🐝 '+L2("Albine noi:","New bees:")+' <b>'+devRange(w.from,w.to)+'</b> · '+L2("culegătoare","foragers")+' ~ '+devFmt(w.foragers)+'</div>':"";})():"")

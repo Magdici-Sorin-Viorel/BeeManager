@@ -201,6 +201,6 @@ function genRootLblQ(n){
   if(n.pseudo)return'🐝 '+L2("Roi în formare","Nuc in progress");
   var q=n.q,why=qRootWhy(q);
   if(why==="bought")return'🛒 '+L2("Linie nouă: regină cumpărată","New line: purchased queen")+(q.race||q.line?' ('+esc([q.race,q.line].filter(Boolean).join(" · "))+')':'')+' · '+L2("în","in")+' '+esc(n.h.name)+' · '+qFrom(q);
-  if(why==="natural")return'🌳 '+L2("Origine necunoscută (roi găsit)","Unknown origin (found swarm)")+' · '+esc(n.h.name);
+  if(why==="natural")return ico("gen_roi_gasit","🌳","ic-e")+' '+L2("Origine necunoscută (roi găsit)","Unknown origin (found swarm)")+' · '+esc(n.h.name);
   return'🏁 '+L2("Început de linie (fără date despre mamă)","Start of line (no data on the mother)")+' · '+esc(n.h.name);
 }

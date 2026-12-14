@@ -8,6 +8,7 @@
 // Export full data as JSON; uses File System Access API if available,
 // falls back to a standard <a> download (works in WebView too).
 async function driveExportJSON(){
+  if(typeof natOn==="function"&&natOn())return natExportPhone();   // Android app: Documents/BeeManagerPro (nativ.js)
   var isEN=D.settings.lang==="en";
   var ts=todayISO();
   var filename="BeeManagerPro_backup_"+ts+".json";
@@ -50,6 +51,7 @@ async function driveExportJSON(){
 // is also downloaded on the device (double backup). Where file sharing isn't supported (e.g. PC
 // browsers) it falls back to the normal save/download.
 async function driveShareJSON(){
+  if(typeof natOn==="function"&&natOn())return natExportShare();   // Android app: own Drive upload if connected, else the share sheet
   var filename="BeeManagerPro_backup_"+todayISO()+".json";
   var json=JSON.stringify(D,null,2);
   var file=null;

@@ -89,7 +89,7 @@ function renderCalendar(){
         +'<div><span class="bg '+(s0.inPeak?"gg":"gy")+'">'+phLbl(s0)+'</span>'+adjB(s0)+'</div>'
         +'<div class="hv-ts" style="margin-top:6px;">🌸 '+dStr(s0.s)+' → '+dStr(s0.e)+' · 💯 '+dStr(s0.ps)+' – '+dStr(s0.pe)+'</div>'
         +(w?(function(){var q=foragQuality(m0.p,w);return'<div style="margin-top:6px;"><span class="bg '+q.cls+'">'+q.ic+' '+q.lbl+'</span> <span class="hv-ts">🌡️ '+showTemp(w.temp)+' · '+L2("optim","optimal")+' '+showTempRange(m0.p.nt[0],m0.p.nt[1])+'</span></div>';})():'')
-        +'<div class="hv-ts" style="margin-top:6px;">🍯 '+dots(m0.p.nec,"●")+' 🟡 '+dots(m0.p.pol,"●")+(m0.p.kg?' · ⚖️ '+m0.p.kg+' kg/ha':'')+'</div>';
+        +'<div class="hv-ts" style="margin-top:6px;">'+(icoVal("nectar",m0.p.nec)?icoVal("nectar",m0.p.nec)+' '+icoVal("polen",m0.p.pol):'🍯 '+dots(m0.p.nec,"●")+' 🟡 '+dots(m0.p.pol,"●"))+(m0.p.kg?' · ⚖️ '+m0.p.kg+' kg/ha':'')+'</div>';
     }else{var n0=nextM[0];
       ring='<div class="bd-ring off" style="--p:0"><div><b>'+(n0?n0.st.until:"–")+'</b><span>'+L2("zile până la","days until")+'</span></div></div>';
       hm='<div class="bd-hk">⏸️ '+L2("Fără cules principal","No main flow")+'</div>'
@@ -99,7 +99,7 @@ function renderCalendar(){
         +'<div class="bd-kn">'+esc(plantN(x.p))+(x.p.cat==="pri"?' ★':'')+'</div>'
         +'<div class="bd-kw">'+(st.inBloom?(st.inPeak?"💯 "+L2("nectar maxim","peak"):phLbl(st)):'⏳ '+L2("în","in")+' '+st.until+' '+t("hv_days"))+'</div>'
         +(st.inBloom?bar(st).replace(/<div class="cl-bar-l">[\s\S]*$/,''):'<div class="hv-ts">🌸 '+dStr(st.s)+(ny?' '+(yr+1):'')+'</div>')
-        +'<div class="bd-kd">🍯 '+dots(x.p.nec,"●")+'</div>'
+        +'<div class="bd-kd">'+(icoVal("nectar",x.p.nec)||'🍯 '+dots(x.p.nec,"●"))+'</div>'
         +(obsBy[x.p.id]&&!ny?'<span class="bd-ko">👀</span>':'')+'</div>';};
     var nowC=curM.slice(1).concat(sec),upC=(nextY?[]:nextM.slice(curM.length?0:1)).concat(soon);
     upC=upC.filter(function(x,i){return upC.indexOf(x)===i;}).sort(function(a,b){return a.st.until-b.st.until;});
@@ -130,7 +130,7 @@ window.calPlM=function(id){
     +'<div style="margin:10px 0 4px;"><span class="bg '+(st.inPeak?"gg":"gy")+'">'+ph+'</span>'+(st.adj?' <span class="bg '+(st.adj<0?"gg":"gb")+'">'+(st.own?"👀 ":"↻ ")+(st.adj>0?"+":"")+st.adj+' '+L2("zile","days")+'</span>':'')+'</div>'
     +'<div class="cl-bar"><i class="pk" style="left:'+pc(st.ps)+'%;width:'+(pc(st.pe)-pc(st.ps))+'%"></i>'+(st.inBloom?'<b style="left:'+pc(cd)+'%"></b>':'')+'</div>'
     +'<div class="cl-bar-l"><span>'+dS(st.s)+'</span><span>💯 '+dS(st.ps)+' – '+dS(st.pe)+'</span><span>'+dS(st.e)+'</span></div>'
-    +'<div class="cl-kv">'+(st.inBloom?'<span>⏳ '+L2("încă","still")+' ~'+Math.max(0,st.left)+' '+t("hv_days")+'</span>':'')+'<span>🍯 '+L2("nectar","nectar")+' '+dots(p.nec)+'</span><span>🟡 '+L2("polen","pollen")+' '+dots(p.pol)+'</span>'+(p.kg?'<span>⚖️ '+p.kg+' kg/ha</span>':'')+'<span>🌡️ '+showTempRange(p.nt[0],p.nt[1])+'</span></div>'
+    +'<div class="cl-kv">'+(st.inBloom?'<span>⏳ '+L2("încă","still")+' ~'+Math.max(0,st.left)+' '+t("hv_days")+'</span>':'')+'<span>🍯 '+L2("nectar","nectar")+' '+(icoVal("nectar",p.nec)||dots(p.nec))+'</span><span>🟡 '+L2("polen","pollen")+' '+(icoVal("polen",p.pol)||dots(p.pol))+'</span>'+(p.kg?'<span>⚖️ '+p.kg+' kg/ha</span>':'')+'<span>🌡️ '+showTempRange(p.nt[0],p.nt[1])+'</span></div>'
     +'<div class="hv-ts" style="margin-top:8px;">📍 '+esc(p.z)+'</div>'
     +(p.dc?'<div style="margin-top:6px;font-size:.85rem;">'+esc(p.dc)+'</div>':'')
     +(typeof POLENIZ!=="undefined"&&POLENIZ[p.id]?'<div class="cl-polz">🐝 <b>'+L2("Polenizare","Pollination")+':</b> '+POLENIZ[p.id][0]+' '+L2("familii puternice la hectar","strong colonies per hectare")+'<span class="hv-dim"> · '+esc(POLENIZ[p.id][1])+'</span></div>':'')

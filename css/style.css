@@ -1726,13 +1726,23 @@ body.light .cs-o{background:rgba(0,0,0,.03);}body.light .cs-o b{background:rgba(
 .ic-fd{width:32px;height:32px;vertical-align:middle;}
 .fd-ico.sm .ic-fd{width:24px;height:24px;}
 .ic-in{width:1.35em;height:1.35em;}
-.ic-pl{width:44px;height:44px;}   /* plant picture in the big Calendar tiles */
+.ic-pl{width:44px;height:44px;}
+.ic-val{display:inline-flex;gap:1px;vertical-align:-.2em;}
+.ic-val .ic-v{width:1.05em;height:1.05em;}
+.ic-logo{width:1.7em;height:1.7em;vertical-align:middle;}
+.fl-star .ic{width:1.3em;height:1.3em;}
+.ic-txt{position:relative;display:inline-block;vertical-align:middle;margin-right:6px;flex:0 0 auto;}
+.ic-txt .ic{position:absolute;inset:0;width:100%;height:100%;}
+.ic-txt b{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap;color:#3a2508;font-weight:800;}   /* plant picture in the big Calendar tiles */
 .ic-empty{text-align:center;padding:28px 14px;color:var(--mut);font-size:.9rem;line-height:1.45;}
 .ic-empty .ic{display:block;width:140px;height:140px;margin:0 auto 12px;}
 .ic-ib{width:24px;height:24px;vertical-align:middle;}
 .ic-e{width:1.25em;height:1.25em;vertical-align:-.26em;}
 .ic-hv{width:54px;height:54px;display:block;}
 .hv-ico.pic,.nuc-ico.pic{gap:2px;margin-top:0;}
+svg.hv-sup{display:block;}
+.hv-ico.pic.sup{align-items:flex-start;}
+.hv-ico.pic.sup .hv-ico-n{width:62px;text-align:center;}   /* the label under the hive, not under hive + bars */
 .ct .ic-e,.mt .ic-e,h2 .ic-e,h3 .ic-e{width:1.4em;height:1.4em;}
 .fd-ico .ic-e,.se-ico .ic-e,.kb-si .ic-e,.td-i .ic-e{width:1.15em;height:1.15em;vertical-align:middle;}
 /* Setări → Starea aplicației (poze.js) */

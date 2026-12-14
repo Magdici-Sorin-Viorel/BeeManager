@@ -65,7 +65,7 @@ function hqBoxHTML(hiveId){
     html+='<div style="margin-top:10px;font-size:.76rem;font-weight:700;color:var(--mut);">'+t("hq_history")+'</div>'
       +hist.slice().reverse().map(function(q){
         return'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.74rem;color:var(--mut);padding:4px 0;border-bottom:1px solid var(--bdr);">'
-          +'<span>👑 '+esc(q.race||"—")+(q.yr?' · '+q.yr:'')+' · ⭐ '+(q.lay||"—")+' · 😠 '+(q.aggr||"—")+(q.line?' · 🧬 '+esc(q.line):'')+(q.replacedAt?' · '+t("hq_replaced_on")+' '+q.replacedAt:'')+'</span>'
+          +'<span>👑 '+esc(q.race||"—")+(q.yr?' · '+q.yr+' '+icoMarcaj(q.yr):'')+' · ⭐ '+(q.lay||"—")+' · 😠 '+(q.aggr||"—")+(q.line?' · 🧬 '+esc(q.line):'')+(q.replacedAt?' · '+t("hq_replaced_on")+' '+q.replacedAt:'')+'</span>'
           +'<button type="button" class="btn sm gh" style="padding:2px 7px;font-size:.65rem;" onclick="hqDelete(\''+hiveId+'\',\''+q.id+'\')">🗑️</button></div>';
       }).join("");
   }
@@ -165,7 +165,7 @@ function hvQueenLine(h){
   if(!q)return'<div class="hv-q bad">'+ico("btn_matca","👑","ic-in")+' '+t("h_no_q")+'</div>';
   var stCls=(t("qs_cls")||{})[q.status]||"gy";
   var sc=typeof qScoreOf==="function"?qScoreOf(q):null;
-  return'<div class="hv-q">'+ico("btn_matca","👑","ic-in")+' <b>'+esc(q.race||"Rasă nenotată")+'</b>'+(q.yr?' <span class="hv-dim">\''+String(q.yr).slice(2)+'</span>':'')+(typeof qCodeTag==="function"?' '+qCodeTag(q):'')+(sc!=null?' '+genScoreBadge(sc):'')
+  return'<div class="hv-q">'+icoMarcaj(q.yr,ico("btn_matca","👑","ic-in"))+' <b>'+esc(q.race||"Rasă nenotată")+'</b>'+(q.yr?' <span class="hv-dim">\''+String(q.yr).slice(2)+'</span>':'')+(typeof qCodeTag==="function"?' '+qCodeTag(q):'')+(sc!=null?' '+genScoreBadge(sc):'')
     +(q.status&&q.status!=="activă"?' <span class="bg '+stCls+'">'+cap(hqStatusLbl(q.status))+'</span>':'')+'</div>';
 }
 
@@ -246,7 +246,7 @@ function hvFramesHTML(h,withMags){
     +'<div class="hv-leg"><span><i class="dot b"></i><b>'+b+'</b> '+t("hv_brood_l")+'</span><span><i class="dot f"></i><b>'+f+'</b> '+t("hv_food_l")+'</span>'
     +(e?'<span><i class="dot e"></i><b>'+e+'</b> goale</span>':'')+(cap>tot?'<span class="hv-ts">'+(cap-tot)+' loc liber</span>':'')
     // ❄️ cold season: the cluster size (frames with bees) is what the strength is based on
-    +(h.bees!=null&&h.beesDate&&(function(){var m=parseInt(todayISO().slice(5,7));return m>=10||m<=3;})()&&hvDaysSince(h.beesDate)<120?'<span title="Rame cu albine la inspecția din '+devFmt(h.beesDate)+'">🐝 <b>'+h.bees+'</b> cu albine</span>':'')
+    +(h.bees!=null&&h.beesDate&&(function(){var m=parseInt(todayISO().slice(5,7));return m>=10||m<=3;})()&&hvDaysSince(h.beesDate)<120?'<span title="Rame cu albine la inspecția din '+devFmt(h.beesDate)+'">'+ico("hv_rame_albine","🐝","ic-in")+' <b>'+h.bees+'</b> cu albine</span>':'')
     +'</div>'
     // 🏠 2+ brood boxes: frames of each box (top box first)
     +(ns>1?'<div class="hv-nests">'+hvNestF(h).map(function(x,i){
@@ -423,6 +423,22 @@ function hvMags(h){
   return a.map(function(m){return{f:parseInt(m.f)||0,cap:parseInt(m.cap)||0,h:m.h,e:m.e,n:m.n,size:m.size};});
 }
 // Small drawing: roof + one super each (colored by % capped) + body (brood box)
+// The hive picture with as many supers as the hive really has; beside each super, at its height, a small bar
+// filled by its % capped frames (the bars of the old CSS drawing, now next to the picture).
+// The picture (160×160, card_cu_magazii) is cut in three: roof (rows 4–31), one super (rows 42–60, repeated),
+// brood box + stand (rows 78–155). Drawn as an SVG, top super first; the bars are in a column to the right.
+function hvSupersPic(ms){
+  var src=POZEDB.src(POZEDB.pt("card_cu_magazii"));if(!src)return"";
+  var n=ms.length,R=[4,28],S=[42,18],B=[78,77],H=R[1]+S[1]*n+B[1],y=0,BX=168,BW=58,W=BX+BW+2;
+  var part=function(top,h){var s='<svg x="0" y="'+y+'" width="160" height="'+h+'" viewBox="0 '+top+' 160 '+h+'"><image href="'+src+'" width="160" height="160"/></svg>';y+=h;return s;};
+  var o=part(R[0],R[1]);
+  for(var i=n-1;i>=0;i--){var c=Math.max(0,Math.min(100,parseInt(ms[i].cap)||0)),by=y+2,bh=S[1]-3;
+    o+=part(S[0],S[1])
+      +'<g><title>M'+(i+1)+': '+c+'%</title><rect x="'+BX+'" y="'+by+'" width="'+BW+'" height="'+bh+'" rx="'+(bh/2)+'" fill="rgba(247,215,116,.14)" stroke="rgba(247,215,116,.4)" stroke-width="1.5"/>'
+      +(c?'<rect x="'+BX+'" y="'+by+'" width="'+(BW*c/100).toFixed(1)+'" height="'+bh+'" rx="'+(bh/2)+'" fill="'+magPctCol(c)+'"/>':'')+'</g>';}
+  o+=part(B[0],B[1]);
+  return'<svg class="ic ic-hv hv-sup" viewBox="0 0 '+W+' '+H+'" style="width:'+Math.round(62*W/160)+'px;height:'+Math.round(62*H/160)+'px" role="img">'+o+'</svg>';
+}
 function hvHiveIcon(h){
   var ms=hvMags(h),n=ms.length,shown=Math.min(n,6),sup="",ns=Math.max(1,Math.min(3,parseInt(h&&h.nests)||1)),bx="";
   for(var j=0;j<ns;j++)bx+='<i class="b'+(j<ns-1?' b2':'')+'"></i>';
@@ -433,7 +449,7 @@ function hvHiveIcon(h){
   var big=Math.max(hvCap1(h),(Array.isArray(h&&h.nestF)?h.nestF:[]).reduce(function(a,x){return Math.max(a,parseInt(x.size)||0);},0));
   // drawn icon pack on → the picture of the hive (with supers / by model) instead of the small CSS drawing
   if(icoOn()){var pn=hvWinterState(h)?"card_iernare":n?"card_cu_magazii":icoStup(h);   // wintering → the snowy hive
-    if(POZEDB.are(pn))return'<div class="hv-ico pic" title="'+lbl+'">'+ico(pn,"","ic-hv")
+    if(POZEDB.are(pn))return'<div class="hv-ico pic'+(pn==="card_cu_magazii"?' sup':'')+'" title="'+lbl+'">'+(pn==="card_cu_magazii"?hvSupersPic(ms.slice(0,shown)):ico(pn,"","ic-hv"))
     +(n||ns>1||big>12?'<span class="hv-ico-n">'+[big>12?big+' rame':'',ns>1?ns+' '+L2("cuib.","boxes"):'',n?n+' '+L2("mag.","sup."):''].filter(Boolean).join(' · ')+'</span>':'')+'</div>';}
   if(big>12){return'<div class="hv-ico wide" title="Stup nestandard · '+big+' rame / cuib · '+lbl+'"><i class="r"></i>'+(n>6?'<i class="more">+'+(n-6)+'</i>':'')+sup+bx+'<i class="ft"></i>'
     +'<span class="hv-ico-n">'+big+' rame'+(ns>1?' · '+ns+' cuib.':'')+(n?' · '+n+' mag.':'')+'</span></div>';}

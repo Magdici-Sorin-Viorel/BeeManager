@@ -78,6 +78,7 @@ function renderSettings(){
     +'<div class="bk-btns"><button class="btn" onclick="impFrom(\'drive\')">☁️ Din Google Drive</button>'
     +'<button class="btn gh" onclick="impFrom(\'phone\')">📱 Din telefon</button></div>'
     +'<p style="font-size:.72rem;color:var(--mut);margin:10px 0 0;line-height:1.45;">📱 <b>Telefon:</b> fișierul e de obicei în <b>Descărcări</b> (Downloads).<br>☁️ <b>Drive:</b> în fereastra care se deschide apasă <b>☰</b> (sus, stânga) și alege <b>Drive</b>, apoi fișierul.<br>⚠️ Importul înlocuiește datele actuale din aplicație.</p></div>'},
+    (typeof natShow==="function"&&natShow()?{id:"android",ico:"📱",t:"Aplicația Android",s:natCardSub(),h:natCardHTML()}:null),
     {id:"raport",ico:"📊",t:"Raport anual",s:"Totaluri pe an și pe stup · export CSV",h:rpCardHTML()},
     {id:"registru",ico:"💊",t:"Registru de tratamente",s:"Tabel pe an, de printat / PDF",h:regCardHTML()},
     {id:"fisa",ico:"📋",t:"Fișa de observație",s:"PDF pe stup, pentru un an",h:fisaCardHTML()},
@@ -122,20 +123,20 @@ function renderSettings(){
     +'<button class="btn sm gh" onclick="openManualWeather()">✍️ '+(isEN?"Manual entry":"Introdu manual")+'</button>'
     +'</div></div>'},
     {id:"snap",ico:"🏠",t:"Auto-salvare per stup",s:BM.stupi.randuri().length+" stupi salvați local",h:(function(){_seOpen.snap=true;return hiveSnapHTML;})()}
-  ];
+  ].filter(Boolean);
   if(typeof demoCardHTML==="function"&&demoCardHTML())SEC.push({id:"demo",ico:"🧪",t:"Date de probă",s:"Doar în previzualizare",h:demoCardHTML()});
   var cur=SEC.filter(function(x){return x.id===_seSec;})[0];
   if(cur){
     setP('<div class="se-bar"><button class="se-back" onclick="seBack()" aria-label="Înapoi la Setări">‹</button>'
       +'<div class="se-bar-t"><span class="hv-ts">Setări</span><b>'+cur.ico+' '+cur.t+'</b></div></div>'
-      +'<div class="se-title" style="display:none"></div><div class="se-page'+(cur.id==="backup"||cur.id==="arc"||cur.id==="raport"?'':' one')+'">'+cur.h+'</div>');   // one card → its own title is hidden (the page title says it)
+      +'<div class="se-title" style="display:none"></div><div class="se-page'+(cur.id==="backup"||cur.id==="arc"||cur.id==="raport"||cur.id==="android"?'':' one')+'">'+cur.h+'</div>');   // one card → its own title is hidden (the page title says it)
   }else{
     _seSec=null;
     var grp=function(title,ids){return'<div class="se-grp-t">'+title+'</div><div class="c se-list">'+SEC.filter(function(x){return ids.indexOf(x.id)>=0;}).map(function(x){
       return'<div class="se-item" role="button" onclick="seOpen(\''+x.id+'\')"><span class="se-ico">'+x.ico+'</span>'
         +'<div class="se-it"><b>'+x.t+'</b><div class="hv-ts">'+x.s+'</div></div><span class="hv-arr">›</span></div>';}).join("")+'</div>';};
     setP('<h2 style="margin-bottom:12px;font-size:1.2rem;">'+icoPg("settings","fa-sliders","ic-h2")+' '+t("se_title")+'</h2>'
-      +grp("Date",["backup","raport","fisa","registru","qr","arc"])
+      +grp("Date",["backup","android","raport","fisa","registru","qr","arc"])
       +grp("Aplicația",["sfaturi","voice","share","menu","alert","disp","wx"])
       +grp("Altele",["snap","demo"]));
   }
@@ -204,7 +205,11 @@ function mnoInitDrag(){
 }
 // Import source buttons: both open the system file picker (a web app can't open Drive directly);
 // the toast reminds where to tap for the chosen source.
-window.impFrom=function(src){toast(src==="drive"?"Apasă ☰ (sus, stânga) → Drive → alege fișierul":"Alege fișierul din Descărcări (Downloads)",src==="drive"?"☁️":"📱");driveImportJSON();};
+window.impFrom=function(src){
+  if(typeof natOn==="function"&&natOn()){   // Android app
+    if(src==="drive"&&natDriveCfg().connected){natDriveRestoreM();return;}
+    toast(src==="drive"?"Apasă ☰ (sus, stânga) → Drive → alege fișierul":"Alege fișierul din Documente → BeeManagerPro (sau din Descărcări)",src==="drive"?"☁️":"📱");driveImportJSON();return;}
+  toast(src==="drive"?"Apasă ☰ (sus, stânga) → Drive → alege fișierul":"Alege fișierul din Descărcări (Downloads)",src==="drive"?"☁️":"📱");driveImportJSON();};
 
 // ── Collapsible Settings cards (archive, auto-save list): closed by default, tap the title to open ──
 var _seOpen={};

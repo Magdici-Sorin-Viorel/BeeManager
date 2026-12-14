@@ -8,6 +8,8 @@ if(typeof ico!=="function"){
   var icoPg=function(id,fa,cls){return'<i class="fas '+fa+'"'+(cls==="ic-h2"?' style="color:var(--gold)"':'')+'></i>';};
   var pzStareHTML=function(){return"";};
   var icoPl=function(p){return p?(p.ic||"🌼"):"";};
+  var icoVal=function(){return"";};
+  var icoMarcaj=function(y,f){return f||"";};
   var icoGol=function(l,m,c,e){return'<div class="'+(c||"al ali")+'">'+(e?e+" ":"")+m+'</div>';};
 }
 // Navigation (sidebar, bottom bar, drawer), go(), render(), modal
