@@ -127,10 +127,9 @@ body.trk .hv-bar > i,body.trk .vt-bar i,body.trk .isc-prog i{background:var(--tr
 body.trk .ov,body.trk .more-ov{background:rgba(20,28,38,.6);}
 
 /* gold tints used by the dark theme → the console's blue tints */
-body.trk .ni.on,body.trk .se-item:active,body.trk .vt-word,body.trk .ash-url{background-color:var(--trk-selected);}
+body.trk .ni.on,body.trk .se-item:active,body.trk .vt-word{background-color:var(--trk-selected);}
 body.trk .vt-word{border-color:var(--trk-border);color:var(--trk-orange);font-family:var(--trk-font-display);letter-spacing:1.5px;}
 body.trk .isc-pick{background:var(--trk-selected);border-color:var(--trk-border);}
-body.trk .ash-qr{background:#fff;}
 body.trk .bd-ring,body.trk .cal-box{border-color:var(--trk-line);}
 body.trk .tv-tabs{background:transparent;border:0;border-bottom:2px solid var(--trk-border);border-radius:0;padding:0;gap:4px;}
 body.trk .tv-tab{border-radius:var(--trk-r-lg);background:var(--trk-panel-2);color:var(--trk-mute);text-transform:uppercase;letter-spacing:.1em;font-size:11px;}

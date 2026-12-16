@@ -1375,9 +1375,6 @@ select[onchange*="_hrHiveFilter"],select[onchange*="_hrMonthFilter"]{width:auto!
 .isc-pick select{margin-bottom:0;font-weight:700;}
 
 /* 📲 Deschide pe alt telefon — QR on a white rounded box (scannable in dark mode too) + copyable link */
-.ash-qr{background:#fff;border-radius:14px;padding:16px;max-width:240px;margin:4px auto 12px;box-sizing:border-box;border:1px solid var(--bdr);}
-.ash-qr svg{display:block;width:100%;height:auto;}
-.ash-url{width:100%;box-sizing:border-box;margin:0 0 10px;font-size:.82rem;cursor:text;}
 .bk-btns.one{grid-template-columns:1fr;}
 
 /* 🧪 treatment product picker (phone friendly) */
@@ -1720,6 +1717,16 @@ body.light .cs-o{background:rgba(0,0,0,.03);}body.light .cs-o b{background:rgba(
 .ni.on .ic-nav,.mob-ni.active .ic-nav,.drw-ni.active .ic-nav{opacity:1;filter:none;transform:scale(1.08);}
 .mob-ni .ic-nav{width:26px;height:26px;}
 .drw-ni .ic-nav{width:34px;height:34px;opacity:1;filter:none;}
+.se-ico img.ic{width:28px;height:28px;vertical-align:middle;}
+.ct.cl-yt{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;margin-bottom:0;}
+/* folded hive cards: closed = header + state chips */
+.hv-card .hv-hd{cursor:pointer;}
+.hv-card .hv-fa{order:9;margin-left:6px;font-size:.7rem;color:var(--mut);opacity:.8;flex:0 0 auto;}
+.hv-card.fold>*:not(.hv-hd):not(.hv-sub){display:none!important;}
+.hv-card.fold .hv-sub>*:not(.hv-chips){display:none!important;}
+.hv-card.fold .hv-sub{padding-bottom:10px;}
+.ic-mno{width:26px;height:26px;vertical-align:middle;}
+.mno-row i.fas{color:var(--gold);width:26px;text-align:center;}
 .ic-tb{width:22px;height:22px;margin-right:7px;vertical-align:-.3em;}
 .ic-h2{width:1.45em;height:1.45em;vertical-align:-.32em;margin-right:2px;}
 .ic-si{width:46px;height:46px;vertical-align:middle;}

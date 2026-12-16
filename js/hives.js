@@ -318,19 +318,30 @@ function hvChipsHTML(h){
   return'<div class="hv-chips">'+sBadge(h.str)+'<span class="bg '+sc[0]+'">'+sc[1]+'</span>'
     +hvPlBadge(h)+(typeof cuHiveBadge==='function'?cuHiveBadge(h):'')+'</div>';   // ❄️ wintering has its own band below
 }
+// 🗂️ Folded hive cards: a card starts closed (header + state chips) and opens, to its full form, on a tap on the header.
+// Which cards are open is kept in D.settings.cardOpen {hiveId:1}.
+function hvCardIsOpen(id){var o=D.settings.cardOpen;return !!(o&&o[id]);}
+window.hvCardTog=function(ev,id){
+  if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".hv-name-e"))return;   // the name opens the edit form
+  var o=D.settings.cardOpen;if(!o||typeof o!=="object")o=D.settings.cardOpen={};
+  if(o[id])delete o[id];else o[id]=1;save(false);
+  var open=!!o[id];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hc="'+id+'"]'),function(c){c.classList.toggle("fold",!open);var a=c.querySelector(".hv-fa");if(a)a.textContent=open?"▲":"▼";});
+};
 function hvCardHTML(h,opt){
   opt=opt||{};
   var insps=hvInsps(h.id);
   var sc=h.sc==="red"?"red":h.sc==="yellow"?"yellow":"green";
   var meta=[h.loc?"📍 "+esc(h.loc):"",(h.mod?ico(icoStup(h),"","ic-in")+" ":"")+esc((h.mod||"").replace(/\s*rame$/i,"")),h.mat?matIc(h.mat)+" "+esc(h.mat):""].filter(Boolean).join(" · ");
-  return'<div class="c hv-card s-'+sc+'">'
+  var isOpen=hvCardIsOpen(h.id);
+  return'<div data-hc="'+h.id+'" class="c hv-card'+(isOpen?"":" fold")+' s-'+sc+'">'
     // 1. header
-    +'<div class="hv-sec hv-hd">'
+    +'<div class="hv-sec hv-hd" onclick="hvCardTog(event,\''+h.id+'\')">'
     +'<span class="hv-num">'+(h.num||"·")+'</span>'
     // name (or the small ✏️ next to it) opens the hive's edit form — kept away from the inspection buttons
     +'<div class="hv-hd-t"><div class="hv-name hv-name-e" role="button" onclick="hiveM(\''+h.id+'\')" title="'+t("hv_edit")+'">'+esc(h.name)+'<span class="hv-edit" aria-label="'+t("hv_edit")+'">✏️</span></div>'
     +'<div class="hv-meta">'+meta+'</div></div>'
-    +'<div class="hv-hd-r">'+hvHiveIcon(h)+'</div>'
+    +'<div class="hv-hd-r"><span class="hv-arr hv-fa">'+(isOpen?"▲":"▼")+'</span>'+hvHiveIcon(h)+'</div>'
     +'</div>'
     +'<div class="hv-sub">'+hvChipsHTML(h)+hvQueenLine(h)
     +(h.notes?'<div class="hv-notes">📝 '+esc(h.notes)+'</div>':'')+'</div>'

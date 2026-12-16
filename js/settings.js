@@ -86,8 +86,7 @@ function renderSettings(){
     {id:"carti",ico:"📚",t:"Sugestii",s:(BM.sugestii.pornite()?"Pagina e în meniu":"🔇 Pagina e scoasă din meniu")+" · "+BM.carti.numar()+" sfaturi",h:kbCardHTML()},
     {id:"curs",ico:"🎓",t:"Curs de apicultor",s:(BM.curs.pornit()?"Pagina e în meniu":"🔇 Pagina e scoasă din meniu")+" · "+BM.curs.intrebari().length+" întrebări",h:csCardHTML()},
     {id:"voice",ico:"🎙️",t:"Antrenează vocea",s:(D.settings.vcLearn||[]).length?(D.settings.vcLearn||[]).length+" cuvinte învățate":"Învață aplicația cum vorbești",h:vtCardHTML()},
-    {id:"share",ico:"📲",t:"Deschide pe alt telefon",s:"Cod QR și link pentru instalare",h:appShareHTML()},
-    {id:"qr",ico:"🏷️",t:"Coduri QR pentru stupi",s:"Etichete de printat · scanezi și pornește inspecția vocală",h:qrCardHTML()},
+    {id:"qr",ico:ico("meniu_scan","🏷️"),t:"Coduri QR pentru stupi",s:"Etichete de printat · scanezi și pornește inspecția vocală",h:qrCardHTML()},
     {id:"arc",ico:"📁",t:"Arhivă inspecții",s:arcN+" inspecții din lunile trecute",h:'<div class="c"><p style="font-size:.8rem;color:var(--mut);margin:0 0 10px;">Toate inspecțiile din lunile anterioare, organizate pe lună și stup.</p>'+arcInnerHTML+'</div>'},
     {id:"menu",ico:"☰",t:"Ordinea meniului",s:mo,h:''
     +'<div class="c" style="margin-bottom:14px;"><div class="ct">'+t("mno_title")+'</div>'
@@ -137,7 +136,7 @@ function renderSettings(){
         +'<div class="se-it"><b>'+x.t+'</b><div class="hv-ts">'+x.s+'</div></div><span class="hv-arr">›</span></div>';}).join("")+'</div>';};
     setP('<h2 style="margin-bottom:12px;font-size:1.2rem;">'+icoPg("settings","fa-sliders","ic-h2")+' '+t("se_title")+'</h2>'
       +grp("Date",["backup","android","raport","fisa","registru","qr","arc"])
-      +grp("Aplicația",["sfaturi","voice","share","menu","alert","disp","wx"])
+      +grp("Aplicația",["sfaturi","carti","curs","voice","menu","alert","disp","wx","stare"])
       +grp("Altele",["snap","demo"]));
   }
   if(_seSec==="menu")mnoInitDrag();
@@ -149,7 +148,7 @@ function menuOrderListHTML(){
     return'<div class="mno-row" data-id="'+p.id+'">'
       +'<span class="mno-h" title="☰">☰</span>'
       +'<span class="mno-n">'+(i+1)+'</span>'
-      +'<i class="fas '+p.i+'" style="color:var(--gold);width:18px;text-align:center;"></i>'
+      +icoPg(p.id,p.i,"ic-mno")
       +'<span class="mno-l">'+t(p.lk)
       +(p.id===HOME?' <span class="bg gg mno-b">🏠 '+t("mno_start")+'</span>':'')
       +(i<4?' <span class="bg gb mno-b">📱 '+t("mno_bar")+'</span>':'')

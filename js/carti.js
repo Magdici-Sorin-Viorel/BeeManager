@@ -120,6 +120,7 @@ var CARTI=(function(){
     _fl={};
     var td=today(),m=parseInt(td.slice(5,7)),c=cfg(),off=c.ascuns||{},never=c.fara||{};
     var days=(D.weather&&D.weather.days||[]).filter(function(d){return d.d>=td;}).slice(0,7);
+    var dAzi=days.filter(function(d){return d.d===td;});   // suggestions are about today: a weather window must be open today, not later in the week
     var hs=BM.stupi.randuri().map(function(h){return{h:h,S:stareStup(h),nuc:hvIsNuc(h)};});
     var per=perioada(m,hs);
     var nm=function(l){return l.map(function(x){return{id:x.h.id,nume:x.h.name};});};
@@ -136,7 +137,7 @@ var CARTI=(function(){
       var zile=[],noFc=false;
       if(wk.length){
         if(!days.length){if(w.tminSub!=null||w.ploaie!=null)return;noFc=true;}
-        else{zile=wxDays(w,days);if(!zile.length)return;}
+        else{zile=wxDays(w,dAzi);if(!zile.length)return;}
       }
       if(afara&&!hk.length&&["roire","furtisag","boli","matca","unire"].indexOf(r.te)<0)return;
       valid.push({k:r.k,r:r,fit:fit,hk:hk,afara:afara,
@@ -221,9 +222,9 @@ var CARTI=(function(){
     var trips=BM.pastorala.randuri().filter(function(p){return p.startDate&&!p.endDate&&hvDaysSince(p.startDate)>=-14&&(pActive(p)||p.startDate>td);});
     if(trips.length)add({id:"pastoral",ico:"🚚",urg:1,t:"Pastorală "+(trips[0].startDate>td?"planificată":"în curs"),de:(trips[0].startDate>td?"Pleci pe "+devFmt(trips[0].startDate):"Ai stupi plecați")+(trips[0].location?" — "+trips[0].location:"")+".",stupi:[],sel:function(r){return r.te==="pastoral"||r.te==="polenizare"||/mutare_stup|stropiri|neonic/.test(r.k);}});
     // weather: the rules that have a weather window open this week
-    if(days.length){
-      var tmx=Math.max.apply(null,days.map(function(d){return d.tmax;})),tmn=Math.min.apply(null,days.map(function(d){return d.tmin;}));
-      add({id:"vreme",ico:"🌡️",urg:1,t:"Vremea săptămânii",de:"Prognoza pe 7 zile: maxime până la "+tmx+" °C, minime până la "+tmn+" °C"+(days.some(function(d){return d.prec>=1;})?", cu ploaie":"")+".",stupi:[],wx:true,sel:function(r,v){return v.zile.length>0;}});
+    if(dAzi.length){
+      var tmx=dAzi[0].tmax,tmn=dAzi[0].tmin;
+      add({id:"vreme",ico:"🌡️",urg:1,t:"Vremea de azi",de:"Azi: maxima "+tmx+" °C, minima "+tmn+" °C"+(dAzi[0].prec>=1?", cu ploaie":"")+".",stupi:[],wx:true,sel:function(r,v){return v.zile.length>0;}});
     }
     l=pick(function(s){return s.iernare;});
     if(l.length)add({id:"iernare",ico:"❄️",urg:1,t:"Stupi în iernare",de:l.length+" "+(l.length===1?"stup e":"stupi sunt")+" în iernare: "+names(l)+".",stupi:l,key:"iernare",sel:function(r){return r.te==="iernare"||(r.w&&r.w.iernare);}});
@@ -254,14 +255,18 @@ var CARTI=(function(){
       });
       cand.sort(function(a,b){return b.scor-a.scor||(a.k<b.k?-1:1);});
       var vis=cand.filter(function(v){return !v.ascuns;});
-      var top=vis.slice(0,KB_PER_SIT);
-      // a natural alternative is always offered when the books have one for this situation
-      if(!top.some(function(v){return v.r.tip==="natural";})){var nat=vis.filter(function(v){return v.r.tip==="natural";})[0];if(nat)top.push(nat);}
+      // a rule with no month, no hive condition and no weather window is general knowledge, not something about today:
+      // it is offered up front only for a problem found at inspection (urg 3) or when the situation names it itself;
+      // otherwise it waits under „Mai multe”
+      var deAzi=vis.filter(function(v){return s.urg>=3||(s.fix&&s.fix[v.k])||(v.r.l&&v.r.l.length)||v.hk.length||v.zile.length;});
+      var top=deAzi.slice(0,KB_PER_SIT);
+      // a natural alternative is always offered when the books have one for this situation today
+      if(!top.some(function(v){return v.r.tip==="natural";})){var nat=deAzi.filter(function(v){return v.r.tip==="natural";})[0];if(nat)top.push(nat);}
       s.sfaturi=top;s.rest=vis.filter(function(v){return top.indexOf(v)<0;});
       top.forEach(function(v){taken[v.k]=1;});
       s.stupi=nm(s.stupi);
     });
-    var sit=S.filter(function(s){return s.sfaturi.length||s.urg>=2;}).sort(function(a,b){return b.urg-a.urg;});
+    var sit=S.filter(function(s){return s.sfaturi.length||s.rez;}).sort(function(a,b){return b.urg-a.urg;});
 
     // 4 ─ the same advice seen from each hive
     var peStupi=hs.map(function(x){
@@ -322,7 +327,7 @@ function kbAnalizaHTML(a){
     +row("🔍","Ultima inspecție",s.ultimaInspectie?devFmt(s.ultimaInspectie)+" ("+hvAgo(s.ultimaInspectie)+")":"niciuna")
     +row("🍬","Hrăniri în curs",String(s.hraniri))
     +row("💊","Tratamente varroa",s.tratamente+" în curs"+(s.planificate?" · "+s.planificate+" planificate":""))
-    +'</div><p class="kb-foot" style="margin:8px 0 0;">Din acestea au rezultat <b>'+a.situatii.length+' situații</b>; din '+BM.carti.numar()+' sfaturi, '+a.reguliValabile+' sunt valabile azi. Analiza se reface la fiecare deschidere.</p></div>';
+    +'</div><p class="kb-foot" style="margin:8px 0 0;">'+(a.situatii.length?'Din acestea au rezultat <b>'+a.situatii.length+(a.situatii.length===1?' situație':' situații')+'</b>. ':'')+'Analiza se reface la fiecare deschidere.</p></div>';
 }
 // 🧪 the residue block of a treatment situation
 function kbRezHTML(x){
@@ -341,15 +346,15 @@ function kbSitHTML(s){
   var more=_kbMore[s.id],list=more?s.sfaturi.concat(s.rest):s.sfaturi;
   return'<div class="c kb-sit u'+s.urg+'"><div class="kb-sh"><span class="kb-si">'+ico("sugestii_"+s.id,s.ico,"ic-si")+'</span><div><b>'+esc(s.t)+'</b><span>'+esc(s.de)+'</span></div></div>'
     +(s.rez?kbRezHTML(s.rez):'')
-    +(s.rez&&!list.length?'':list.length?'<div class="td-list">'+list.map(kbRow).join("")+'</div>':'<p class="hv-ts" style="margin:0;">Cărțile nu au un sfat anume pentru asta în luna aceasta.</p>')
+    +(list.length?'<div class="td-list">'+list.map(kbRow).join("")+'</div>':'')
     +(s.rest.length?'<button class="btn gh sm kb-more" onclick="_kbMore[\''+s.id+'\']=!_kbMore[\''+s.id+'\'];render()">'+(more?"Mai puține":"Mai multe despre asta ("+s.rest.length+")")+'</button>':'')
     +'</div>';
 }
 function kbHiveHTML(x,stupina){
-  if(!x.sfaturi.length&&!x.situatii.length)return"";
+  if(!x.sfaturi.length)return"";
   return'<div class="c kb-sit"><div class="kb-sh"><span class="kb-si">'+(stupina?"🏡":"🐝")+'</span><div><b>'+esc(stupina?"Toată stupina":x.nume)+'</b>'
     +'<span class="kb-chips">'+x.situatii.map(function(s){return'<i>'+ico("sugestii_"+s.id,s.ico,"ic-in")+" "+esc(s.t)+'</i>';}).join("")+'</span></div></div>'
-    +(x.sfaturi.length?'<div class="td-list">'+x.sfaturi.map(kbRow).join("")+'</div>':'<p class="hv-ts" style="margin:0;">Niciun sfat anume azi.</p>')+'</div>';
+    +'<div class="td-list">'+x.sfaturi.map(kbRow).join("")+'</div></div>';
 }
 function kbLibraryHTML(){
   var tm=BM.carti.teme(),l=_kbTema||_kbQ?BM.carti.reguli({tema:_kbTema||null,text:_kbQ||null}):[],bs=BM.carti.carti();
@@ -373,11 +378,10 @@ function renderSugestii(){
   var head='<h2 style="margin-bottom:12px;">'+icoPg("sugestii","fa-book-open","ic-h2")+' Sugestii</h2>';
   if(!BM.stupi.randuri().length&&_kbTab!=="lib"){_kbTab="lib";}
   var a=_kbA=BM.sugestii.azi(),nS=a.situatii.length,nH=a.peStupi.filter(function(x){return x.sfaturi.length;}).length;
-  var tab=function(id,l,n){return'<button class="tv-tab'+(_kbTab===id?" on":"")+'" onclick="_kbTab=\''+id+'\';render()">'+l+(n!=null?' <span class="bg gy">'+n+'</span>':'')+'</button>';};
+  var tab=function(id,l,n){return'<button class="tv-tab'+(_kbTab===id?" on":"")+'" onclick="_kbTab=\''+id+'\';render()">'+l+(n?' <span class="bg gy">'+n+'</span>':'')+'</button>';};
   var body="";
-  if(_kbTab==="sit")body=kbAnalizaHTML(a)+(nS?a.situatii.map(kbSitHTML).join(""):icoGol("gol_sugestii","Nicio situație deosebită azi."));
-  else if(_kbTab==="stupi")body=kbAnalizaHTML(a)+kbHiveHTML(a.stupina,true)+a.peStupi.map(function(x){return kbHiveHTML(x);}).join("")
-    +(nH||a.stupina.sfaturi.length?"":'<div class="al ali">Niciun sfat anume pentru stupii tăi azi.</div>');
+  if(_kbTab==="sit")body=kbAnalizaHTML(a)+a.situatii.map(kbSitHTML).join("");
+  else if(_kbTab==="stupi")body=kbAnalizaHTML(a)+kbHiveHTML(a.stupina,true)+a.peStupi.map(function(x){return kbHiveHTML(x);}).join("");
   else body=kbLibraryHTML();
   setP(head+'<div class="tv-tabs">'+tab("sit","🧭 Pe situații",nS)+tab("stupi","🐝 Pe stupi",nH)+tab("lib","📖 Bibliotecă")+'</div>'+body);
 }

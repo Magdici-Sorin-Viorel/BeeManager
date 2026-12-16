@@ -202,6 +202,7 @@ function devHiveRows(h){
 // Opens the hive's inspection history with that inspection expanded
 window.hvInspOpenOne=function(hid,iid){
   _hvInspOpen[hid]=true;_hvInspDetail[iid]=true;
+  if(typeof hvCardIsOpen==="function"&&!hvCardIsOpen(hid))hvCardTog(null,hid);   // a folded card is opened first
   var el=typeof hvInspFill==="function"?hvInspFill(hid):document.getElementById("hvI_"+hid);
   if(el){el.style.display="block";var a=document.getElementById("hvIA_"+hid);if(a)a.textContent="▲";
     var d=typeof hvInspDetailFill==="function"?hvInspDetailFill(iid):document.getElementById("hvID_"+iid);if(d){var da=document.getElementById("hvIDA_"+iid);if(da)da.textContent="▲";d.style.display="block";d.scrollIntoView({behavior:"smooth",block:"center"});}}

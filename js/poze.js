@@ -650,6 +650,9 @@ function icoCss(){
   if(!icoOn()||document.getElementById("icoCss"))return;
   var r=function(sel,place){var u=POZEDB.src(POZEDB.pt(place));return u?sel+"{background:url("+u+") center/cover no-repeat,#c9a24a !important;border:none;}\n":"";};
   var css=r(".k-b.bx-s,.bx-p.k-b i","slot_b")+r(".k-h.bx-s,.bx-p.k-h i","slot_h")+r(".k-f.bx-s,.bx-p.k-f i","slot_f")+r(".k-e.bx-s,.bx-p.k-e i","slot_e")+r(".k-n.bx-s,.bx-p.k-n i","slot_n");
+  // phone: the bee at the left of the top bar (an emoji drawn from CSS) becomes the app's bee picture
+  var lg=POZEDB.src(POZEDB.pt("logo"));
+  if(lg)css+='@media(max-width:650px){body .tb::before{content:"" !important;font-size:0;width:30px;height:30px;flex:0 0 auto;margin-right:6px;background:url('+lg+') center/contain no-repeat;}}\n';
   var st=document.createElement("style");st.id="icoCss";st.textContent=css;document.head.appendChild(st);
 }
 // the app's bee in the header and the side menu

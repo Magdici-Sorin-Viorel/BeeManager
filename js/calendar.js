@@ -4,6 +4,7 @@
 // ═══════════════════════════════════════════
 // CALENDAR — weather & location aware
 // ═══════════════════════════════════════════
+var _calYrOpen=false;   // „Calendarul anului” starts folded; a tap on its title opens it (kept while the app is open)
 var _calView="pri";   // year calendar: "main" | "pri" | "all" (= the whole „flora mea” of the place)
 function renderCalendar(){
   var isEN=D.settings.lang==="en";
@@ -57,14 +58,14 @@ function renderCalendar(){
     .sort(function(a,b){return(a.p.cat==="main"?0:1)-(b.p.cat==="main"?0:1)||a.st.s-b.st.s;});
   var dy=doy(yr,12,31),P=function(dn){return Math.max(0,Math.min(100,dn/dy*100));};
   var months=L2("I F M A M I I A S O N D","J F M A M J J A S O N D").split(" ");
-  var yearCard='<div class="c"><div class="ct">📅 '+L2("Calendarul anului","Year calendar")+'</div>'
-    +'<div class="tv-tabs gen-sort" style="margin-top:8px;">'+[["main",L2("Principale","Main")],["pri",L2("Prioritare","Priority")],["all",L2("Toate","All")+" ("+all.length+")"]].map(function(x){return'<button class="tv-tab'+(_calView===x[0]?" on":"")+'" onclick="_calView=\''+x[0]+'\';renderCalendar()">'+x[1]+'</button>';}).join("")+'</div>'
+  var yearCard='<div class="c"><div class="ct cl-yt" role="button" onclick="_calYrOpen=!_calYrOpen;renderCalendar()"><span>📅 '+L2("Calendarul anului","Year calendar")+'</span><span class="hv-arr">'+(_calYrOpen?"▲":"▼")+'</span></div>'
+    +(!_calYrOpen?'</div>':'<div class="tv-tabs gen-sort" style="margin-top:8px;">'+[["main",L2("Principale","Main")],["pri",L2("Prioritare","Priority")],["all",L2("Toate","All")+" ("+all.length+")"]].map(function(x){return'<button class="tv-tab'+(_calView===x[0]?" on":"")+'" onclick="_calView=\''+x[0]+'\';renderCalendar()">'+x[1]+'</button>';}).join("")+'</div>'
     +'<div class="cl-y"><div class="cl-yh"><span></span><div class="cl-ym">'+months.map(function(mm){return'<i>'+mm+'</i>';}).join("")+'</div></div>'
     +view.map(function(x){var st=x.st;
       return'<div class="cl-yr'+(x.p.cat==="main"?" mn":"")+(st.inBloom?" now":"")+'" onclick="calPlM(\''+x.p.id+'\')" style="cursor:pointer"><span class="cl-yn">'+icoPl(x.p)+' '+esc(plantN(x.p))+'</span>'
         +'<div class="cl-yb"><i class="bl" style="left:'+P(st.s)+'%;width:'+(P(st.e)-P(st.s))+'%"></i><i class="pk" style="left:'+P(st.ps)+'%;width:'+(P(st.pe)-P(st.ps))+'%"></i><b style="left:'+P(cd)+'%"></b></div></div>';}).join("")
     +'</div><button class="btn gh fl-allb" onclick="flManM()">🌍 Toate plantele din România ('+BM.flora.catalog().length+') · adaugă / schimbă</button>'
-    +'<div class="hv-ts" style="margin-top:6px;">▬ '+L2("înflorire","bloom")+' · <span style="color:var(--gold)">▬</span> '+L2("nectar maxim","peak nectar")+' · <span style="color:var(--danger)">│</span> '+L2("azi","today")+'</div></div>';
+    +'<div class="hv-ts" style="margin-top:6px;">▬ '+L2("înflorire","bloom")+' · <span style="color:var(--gold)">▬</span> '+L2("nectar maxim","peak nectar")+' · <span style="color:var(--danger)">│</span> '+L2("azi","today")+'</div></div>');
 
   var locNote=flLocNoteHTML();
 
